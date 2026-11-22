@@ -329,6 +329,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::prefix('student')
                     ->as('student.')
                     ->group(function () {
+                        Route::get('/print', [TeacherStudentController::class, 'printList'])->name('print-list');
                         Route::get('/{student}', [TeacherStudentController::class, 'show'])->name('show');
                         Route::get('', [TeacherStudentController::class, 'index'])->name('index');
                         Route::post('{student}/core-values/{academicYear}', [TeacherStudentController::class, 'saveCoreValues'])->name('core_values.save');

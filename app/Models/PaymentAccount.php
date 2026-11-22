@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\PublicFile;
 
 class PaymentAccount extends Model
 {
@@ -16,6 +17,15 @@ class PaymentAccount extends Model
         'provider',
         'qr_image_path'
     ];
+
+    /**
+     * Public URL of the uploaded QR image (stored on the "public" disk), or null when none.
+     * Every page that shows the QR code uses this, so the path → URL rule lives in one place.
+     */
+    public function getQrImageUrlAttribute(): ?string
+    {
+        return PublicFile::url($this->qr_image_path);
+    }
 
     public function payments()
     {

@@ -27,7 +27,7 @@
             <div class="mt-10 space-y-10">
                 @foreach($founders as $founder)
                     @php
-                        $imageUrl = $founder->image?->file_dir ? asset($founder->image->file_dir) : null;
+                        $imageUrl = $founder->image?->file_dir ? \App\Support\PublicFile::url($founder->image->file_dir) : null;
                         $isEven = $loop->iteration % 2 === 0;
                     @endphp
 

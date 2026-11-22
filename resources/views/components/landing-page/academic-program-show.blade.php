@@ -3,7 +3,7 @@
         <div class="container px-4 mx-auto">
             <!-- Hero Section -->
             <div class="relative mb-12 h-96 rounded-2xl overflow-hidden">
-                <img src="{{ Storage::url($program->path) }}"
+                <img src="{{ \App\Support\PublicFile::url($program->path) }}"
                      alt="{{ $program->title }}"
                      class="w-full h-full object-cover"
                      onerror="this.src='https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&auto=format&fit=crop'">
@@ -94,7 +94,7 @@
                                 @foreach($similarPrograms as $similar)
                                     <a href="{{ route('academic-programs.show', $similar->id) }}"
                                        class="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                                        <img src="{{ Storage::url($similar->path) }}"
+                                        <img src="{{ \App\Support\PublicFile::url($similar->path) }}"
                                              alt="{{ $similar->title }}"
                                              class="w-16 h-16 rounded-lg object-cover"
                                              onerror="this.src='https://via.placeholder.com/64'">

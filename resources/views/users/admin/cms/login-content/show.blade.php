@@ -29,7 +29,7 @@
         <div class="bg-white rounded-lg shadow-sm overflow-hidden">
             @if($loginContent->backgroundImage?->file_dir)
                 <div class="w-full h-64 sm:h-80 bg-gray-100">
-                    <img src="{{ asset($loginContent->backgroundImage->file_dir) }}" alt="{{ $loginContent->title }}" class="w-full h-full object-cover">
+                    <img src="{{ \App\Support\PublicFile::url($loginContent->backgroundImage->file_dir) }}" alt="{{ $loginContent->title }}" class="w-full h-full object-cover">
                 </div>
             @endif
 

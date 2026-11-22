@@ -32,7 +32,7 @@
                             <div class="flex items-start gap-3">
                                 <div class="w-20 h-14 rounded overflow-hidden bg-gray-100 flex-shrink-0">
                                     @if($content->backgroundImage?->file_dir)
-                                        <img src="{{ asset($content->backgroundImage->file_dir) }}" alt="{{ $content->title }}" class="w-full h-full object-cover">
+                                        <img src="{{ \App\Support\PublicFile::url($content->backgroundImage->file_dir) }}" alt="{{ $content->title }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-gray-400">
                                             <i class="fi fi-rr-picture text-xl"></i>
@@ -83,7 +83,7 @@
                                         <div class="flex items-center gap-3">
                                             <div class="w-16 h-12 rounded overflow-hidden bg-gray-100">
                                                 @if($content->backgroundImage?->file_dir)
-                                                    <img src="{{ asset($content->backgroundImage->file_dir) }}" alt="{{ $content->title }}" class="w-full h-full object-cover">
+                                                    <img src="{{ \App\Support\PublicFile::url($content->backgroundImage->file_dir) }}" alt="{{ $content->title }}" class="w-full h-full object-cover">
                                                 @else
                                                     <div class="w-full h-full flex items-center justify-center text-gray-400">
                                                         <i class="fi fi-rr-picture"></i>

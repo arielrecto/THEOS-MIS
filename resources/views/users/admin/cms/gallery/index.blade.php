@@ -43,7 +43,7 @@
                     <div class="relative group">
                         <!-- Maintain aspect ratio on all viewports -->
                         <div class="aspect-video w-full bg-gray-100 overflow-hidden">
-                            <img src="{{ Storage::url($gallery->path) }}"
+                            <img src="{{ \App\Support\PublicFile::url($gallery->path) }}"
                                  alt="{{ $gallery->name }}"
                                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                         </div>
@@ -81,7 +81,7 @@
                                     </form>
                                 </div>
 
-                                <a href="{{ Storage::url($gallery->path) }}" target="_blank" class="text-xs text-white underline">Open</a>
+                                <a href="{{ \App\Support\PublicFile::url($gallery->path) }}" target="_blank" class="text-xs text-white underline">Open</a>
                             </div>
 
                             <!-- Desktop / larger devices: hover overlay -->
@@ -122,7 +122,7 @@
                                     </button>
                                 </form>
 
-                                <a href="{{ Storage::url($gallery->path) }}" target="_blank" class="btn btn-sm btn-ghost text-white">
+                                <a href="{{ \App\Support\PublicFile::url($gallery->path) }}" target="_blank" class="btn btn-sm btn-ghost text-white">
                                     <i class="fi fi-rr-expand"></i>
                                 </a>
                             </div>

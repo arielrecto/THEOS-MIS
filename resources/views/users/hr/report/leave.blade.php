@@ -70,6 +70,10 @@
                 </div>
 
                 <form class="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+                    @if (request('search'))
+                        {{-- Keep the name search carried over from the Leaves page when regenerating --}}
+                        <input type="hidden" name="search" value="{{ request('search') }}">
+                    @endif
                     <select name="employee_id" class="text-xs select select-bordered select-sm w-full sm:w-auto">
                         <option value="">All Employees</option>
                         @foreach ($employees as $employee)
@@ -92,9 +96,9 @@
 
                     <div class="flex gap-2 w-full sm:w-auto">
                         <input type="date" name="start_date" class="input input-bordered input-sm w-full"
-                            value="{{ request('start_date', now()->startOfMonth()->format('Y-m-d')) }}">
+                            value="{{ request('start_date') }}">
                         <input type="date" name="end_date" class="input input-bordered input-sm w-full"
-                            value="{{ request('end_date', now()->format('Y-m-d')) }}">
+                            value="{{ request('end_date') }}">
                     </div>
 
                     <button type="submit" class="btn btn-sm w-full sm:w-auto">Generate</button>
@@ -116,10 +120,18 @@
                 <h1 class="mb-1 text-xl sm:text-2xl font-bold">LEAVE REPORT</h1>
                 <div class="space-y-1 text-xs sm:text-sm text-gray-600">
                     <p class="font-semibold">{{ config('app.name') }}</p>
-                    <p class="text-xs sm:text-sm">Period: {{ request('start_date', now()->startOfMonth()->format('F d, Y')) }}
-                        to {{ request('end_date', now()->format('F d, Y')) }}</p>
-                    @if (request('employee_id'))
-                        <p class="text-xs sm:text-sm">Employee: {{ $employees->find(request('employee_id'))->full_name }}</p>
+                    <p class="text-xs sm:text-sm">Period:
+                        @if (request('start_date') || request('end_date'))
+                            {{ request('start_date') ? \Illuminate\Support\Carbon::parse(request('start_date'))->format('F d, Y') : 'Beginning' }}
+                            to {{ request('end_date') ? \Illuminate\Support\Carbon::parse(request('end_date'))->format('F d, Y') : 'Present' }}
+                        @else
+                            All Dates
+                        @endif
+                    </p>
+                    @if (request('employee_id') && ($reportEmployee = $employees->find(request('employee_id'))))
+                        <p class="text-xs sm:text-sm">Employee: {{ $reportEmployee->first_name }} {{ $reportEmployee->last_name }}</p>
+                    @elseif (request('search'))
+                        <p class="text-xs sm:text-sm">Employees matching: “{{ request('search') }}”</p>
                     @else
                         <p class="text-xs sm:text-sm">All Employees</p>
                     @endif

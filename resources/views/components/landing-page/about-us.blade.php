@@ -2,7 +2,7 @@
   @php
         use Illuminate\Support\Facades\Storage;
 
-        $imageUrl = $aboutUs?->path ? Storage::url($aboutUs->path) : asset('logo-modified.png');
+        $imageUrl = $aboutUs?->path ? \App\Support\PublicFile::url($aboutUs->path) : asset('logo-modified.png');
 
         // Prefer split fields; fallback to legacy combined field
         $visionText = $aboutUs?->vision ?? null;

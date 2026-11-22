@@ -89,7 +89,7 @@
                                     </div>
                                 </div>
 
-                                <a href="{{ asset($announcement->file_dir) }}" target="_blank" rel="noopener noreferrer"
+                                <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}" target="_blank" rel="noopener noreferrer"
                                    class="btn btn-ghost btn-sm whitespace-nowrap">
                                     Download
                                 </a>

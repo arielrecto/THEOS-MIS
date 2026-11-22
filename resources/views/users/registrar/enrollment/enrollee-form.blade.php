@@ -383,7 +383,7 @@
                                                 </span>
                                             </p>
                                             <div class="flex gap-2 mt-3 flex-wrap">
-                                                <a href="{{ Storage::url($attachment->file_dir) }}" target="_blank"
+                                                <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}" target="_blank"
                                                     class="btn btn-xs btn-ghost gap-1">
                                                     <i class="fi fi-rr-eye text-xs"></i>
                                                     View
@@ -430,7 +430,7 @@
                                                 <td>{{ number_format($doc->file_size / 1024 / 1024, 2) }} MB</td>
                                                 <td class="text-right">
                                                     <div class="flex gap-2 justify-end">
-                                                        <a href="{{ Storage::url($doc->file_dir) }}" target="_blank"
+                                                        <a href="{{ \App\Support\PublicFile::url($doc->file_dir) }}" target="_blank"
                                                             class="btn btn-ghost btn-xs gap-1">
                                                             <i class="fi fi-rr-eye text-xs"></i>
                                                             View
@@ -456,7 +456,7 @@
                                                 </p>
                                             </div>
                                             <div class="flex items-center gap-2">
-                                                <a href="{{ Storage::url($doc->file_dir) }}" target="_blank"
+                                                <a href="{{ \App\Support\PublicFile::url($doc->file_dir) }}" target="_blank"
                                                     class="btn btn-ghost btn-xs">
                                                     <i class="fi fi-rr-eye text-xs"></i>
                                                 </a>

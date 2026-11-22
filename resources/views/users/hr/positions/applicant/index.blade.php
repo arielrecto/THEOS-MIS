@@ -79,8 +79,8 @@
             </div>
         </div>
 
-        <!-- Kanban Board -->
-        <div x-data="applicantKanban">
+        <!-- Kanban Board (on a white card: the column tints are translucent and the wallpaper showed through) -->
+        <div x-data="applicantKanban" class="content-card">
             <!-- Mobile: Stacked Columns (professional, vertical flow) -->
             <div class="md:hidden space-y-6">
                 @php
@@ -179,7 +179,7 @@
             <!-- Desktop: Kanban Grid -->
             <div class="hidden md:grid md:grid-cols-4 gap-6">
                 <!-- Column: New -->
-                <div class="flex flex-col h-full">
+                <div class="flex flex-col h-full bg-white rounded-lg border border-gray-200 shadow-sm">
                     <div
                         class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 px-6 py-4 rounded-t-lg">
                         <div class="flex items-center justify-between">
@@ -233,7 +233,7 @@
                 </div>
 
                 <!-- Column: Screening -->
-                <div class="flex flex-col h-full">
+                <div class="flex flex-col h-full bg-white rounded-lg border border-gray-200 shadow-sm">
                     <div
                         class="bg-gradient-to-r from-info/5 to-info/10 border-b border-info/20 px-6 py-4 rounded-t-lg">
                         <div class="flex items-center justify-between">
@@ -294,7 +294,7 @@
                 </div>
 
                 <!-- Column: Interview -->
-                <div class="flex flex-col h-full">
+                <div class="flex flex-col h-full bg-white rounded-lg border border-gray-200 shadow-sm">
                     <div
                         class="bg-gradient-to-r from-warning/5 to-warning/10 border-b border-warning/20 px-6 py-4 rounded-t-lg">
                         <div class="flex items-center justify-between">
@@ -375,7 +375,7 @@
                 </div>
 
                 <!-- Column: Hired -->
-                <div class="flex flex-col h-full">
+                <div class="flex flex-col h-full bg-white rounded-lg border border-gray-200 shadow-sm">
                     <div
                         class="bg-gradient-to-r from-success/5 to-success/10 border-b border-success/20 px-6 py-4 rounded-t-lg">
                         <div class="flex items-center justify-between">

@@ -112,28 +112,18 @@ class ReportController extends Controller
     public function leave(Request $request)
     {
         $query = Leave::with(['employee.position'])
-            ->when($request->filled('employee_id'), function($q) use ($request) {
-                $q->where('employee_profile_id', $request->employee_id);
-            })
-            ->when($request->filled('status'), function($q) use ($request) {
-                $q->where('status', $request->status);
-            })
-            ->when($request->filled(['start_date', 'end_date']), function($q) use ($request) {
-                $q->whereBetween('start_date', [
-                    Carbon::parse($request->start_date)->startOfDay(),
-                    Carbon::parse($request->end_date)->endOfDay()
-                ]);
-            });
+            ->filter($request->only(['search', 'employee_id', 'status', 'start_date', 'end_date']));
 
-        $records = $query->latest()->paginate(10);
+        // A printed report lists every matching record, not one page of them.
+        $records = (clone $query)->latest()->get();
         $employees = EmployeeProfile::orderBy('first_name')->get();
 
-        // Calculate statistics
+        // Counted from the fetched records (the old version reused one query, so status conditions stacked).
         $stats = [
-            'total_requests' => $query->count(),
-            'pending_requests' => $query->where('status', 'pending')->count(),
-            'approved_requests' => $query->where('status', 'approved')->count(),
-            'rejected_requests' => $query->where('status', 'rejected')->count(),
+            'total_requests' => $records->count(),
+            'pending_requests' => $records->where('status', 'pending')->count(),
+            'approved_requests' => $records->where('status', 'approved')->count(),
+            'rejected_requests' => $records->where('status', 'rejected')->count(),
         ];
 
         return view('users.hr.report.leave', compact('records', 'employees', 'stats'));

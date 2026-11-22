@@ -32,7 +32,7 @@
                 <div class="md:col-span-2 bg-gray-100">
                     <div class="aspect-square w-full">
                         @if($founder->image?->file_dir)
-                            <img src="{{ asset($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
+                            <img src="{{ \App\Support\PublicFile::url($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-gray-400">
                                 <i class="fi fi-rr-user text-5xl"></i>

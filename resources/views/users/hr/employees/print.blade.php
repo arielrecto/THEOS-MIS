@@ -58,7 +58,7 @@
                 <div class="flex-shrink-0">
                     <div class="w-32 h-32 rounded-lg overflow-hidden">
                         @if ($employee->photo)
-                        <img src="{{ Storage::url($employee->photo) }}" alt="Employee Photo" class="w-full h-full object-cover">
+                        <img src="{{ \App\Support\PublicFile::url($employee->photo) }}" alt="Employee Photo" class="w-full h-full object-cover">
                         @else
                         <div class="bg-accent/10 w-full h-full flex items-center justify-center">
                             <i class="fi fi-rr-user text-accent text-3xl"></i>
@@ -73,7 +73,7 @@
                     <div class="grid grid-cols-2 gap-6">
                         <div>
                             <label class="text-sm font-medium text-gray-600">Employee ID</label>
-                            <p class="mt-1">{{ str_pad($employee->id, 6, '0', STR_PAD_LEFT) }}</p>
+                            <p class="mt-1">{{ $employee->employee_number }}</p>
                         </div>
                         <div>
                             <label class="text-sm font-medium text-gray-600">Date Hired</label>

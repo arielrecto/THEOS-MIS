@@ -33,7 +33,7 @@
                     <!-- Image Container -->
                     <div class="relative h-64 overflow-hidden bg-gray-100">
                         @if ($campus->image)
-                            <img src="{{ asset($campus->image->file_dir) }}" alt="{{ $campus->name }}"
+                            <img src="{{ \App\Support\PublicFile::url($campus->image->file_dir) }}" alt="{{ $campus->name }}"
                                 class="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
                                 onerror="this.src='https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop'">
                         @else

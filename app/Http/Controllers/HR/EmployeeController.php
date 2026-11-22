@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\HR;
 
 use App\Models\User;
+use App\Enums\UserRoles;
 use App\Models\Profile;
 use App\Models\Department;
 use App\Models\JobPosition;
@@ -358,11 +359,14 @@ class EmployeeController extends Controller
         try {
             $user = $employee->user;
 
-            if ($user->hasRole('hr')) {
-                $user->removeRole('hr');
+            // Role name comes from the UserRoles enum ('human-resource'), the same one the HR portal's route guard checks.
+            $hrRole = UserRoles::HUMAN_RESOURCE->value;
+
+            if ($user->hasRole($hrRole)) {
+                $user->removeRole($hrRole);
                 $message = 'HR role removed successfully';
             } else {
-                $user->assignRole('hr');
+                $user->assignRole($hrRole);
                 $message = 'HR role assigned successfully';
             }
 

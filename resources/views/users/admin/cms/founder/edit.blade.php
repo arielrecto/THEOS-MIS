@@ -45,7 +45,7 @@
                     @if($founder->image?->file_dir)
                         <div class="mb-3 flex items-start gap-3 p-3 rounded-lg bg-gray-50">
                             <div class="w-16 h-16 rounded overflow-hidden bg-gray-100 flex-shrink-0">
-                                <img src="{{ asset($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
+                                <img src="{{ \App\Support\PublicFile::url($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-sm font-medium text-gray-800 truncate">{{ $founder->image->file_name ?? 'Current image' }}</div>

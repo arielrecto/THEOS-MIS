@@ -44,7 +44,7 @@
                 @if ($announcement->image)
                     <div class="w-full h-96 relative cursor-pointer"
                         onclick="document.getElementById('image_preview_modal').showModal()">
-                        <img src="{{ asset($announcement->image) }}" alt="{{ $announcement->title }}"
+                        <img src="{{ \App\Support\PublicFile::url($announcement->image) }}" alt="{{ $announcement->title }}"
                             class="w-full h-full object-cover hover:opacity-95 transition-opacity">
                         <div
                             class="absolute inset-0 bg-black/0 hover:bg-black/10 flex items-center justify-center transition-colors">
@@ -78,7 +78,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <a href="{{ Storage::url($attachment->file_dir) }}"
+                                        <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}"
                                             class="btn btn-sm btn-ghost text-accent" target="_blank">
                                             <i class="fi fi-rr-download mr-1"></i>
                                             View
@@ -136,7 +136,7 @@
                 <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-white z-10">✕</button>
             </form>
             @if ($announcement->image)
-                <img src="{{ $announcement->image }}"
+                <img src="{{ \App\Support\PublicFile::url($announcement->image) }}"
                      alt="{{ $announcement->title }}"
                      class="w-full h-auto max-h-[80vh] object-contain rounded-lg">
             @endif

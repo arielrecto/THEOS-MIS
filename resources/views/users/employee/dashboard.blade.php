@@ -9,7 +9,7 @@
                 </div>
                 <div class="text-left sm:text-right">
                     <p class="text-sm text-gray-600">Employee ID</p>
-                    <p class="text-base sm:text-lg font-semibold">EMP-001</p>
+                    <p class="text-base sm:text-lg font-semibold">{{ $user->employee?->employee_number ?? '—' }}</p>
                 </div>
             </div>
         </div>
@@ -80,10 +80,10 @@
                         <div
                             class="flex justify-center items-center w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full bg-accent/10 overflow-hidden">
                             @if ($user?->profile?->image)
-                                <img src="{{ $user->profile->image }}" alt="Profile Picture"
+                                <img src="{{ \App\Support\PublicFile::url($user->profile->image) }}" alt="Profile Picture"
                                     class="object-cover w-full h-full" />
                             @elseif ($user->profilePicture)
-                                <img src="{{ $user->profilePicture->file_dir }}" alt="Profile Picture"
+                                <img src="{{ \App\Support\PublicFile::url($user->profilePicture->file_dir) }}" alt="Profile Picture"
                                     class="object-cover w-full h-full" />
                             @else
                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=7F9CF5&background=EBF4FF"

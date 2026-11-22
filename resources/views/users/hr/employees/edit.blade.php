@@ -198,7 +198,7 @@
                         </label>
                         @if($employee->photo)
                             <div class="mb-2">
-                                <img src="{{ Storage::url($employee->photo) }}"
+                                <img src="{{ \App\Support\PublicFile::url($employee->photo) }}"
                                      alt="Current Photo"
                                      class="object-cover w-24 h-24 rounded-full">
                             </div>

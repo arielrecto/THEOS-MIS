@@ -12,7 +12,7 @@
 
                             @if($student->profilePicture?->file_dir)
                                 <img class="object-cover w-full h-full"
-                                    src="{{ Storage::url($student->profilePicture->file_dir) }}"
+                                    src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                     alt="{{ $student->name }}">
                             @else
                                 <img class="object-cover w-full h-full"

@@ -10,7 +10,7 @@
                     <div class="w-24 h-24 rounded-full ring-2 ring-accent ring-offset-2 overflow-hidden">
                         @if($student->profilePicture)
                             <img class="object-cover w-full h-full"
-                                 src="{{ asset($student->profilePicture->file_dir) }}"
+                                 src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                  alt="Profile Photo">
                         @else
                             <img class="object-cover w-full h-full"

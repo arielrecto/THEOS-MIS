@@ -5,9 +5,9 @@
     <div class="flex-shrink-0">
 
         @if ($comment?->user?->profile?->image)
-            <img src="{{ $comment?->user?->profile?->image }}" alt="Profile Picture" class="object-cover w-12 h-12 rounded-full" />
+            <img src="{{ \App\Support\PublicFile::url($comment?->user?->profile?->image) }}" alt="Profile Picture" class="object-cover w-12 h-12 rounded-full" />
         @elseif ($comment?->user?->profilePicture)
-            <img src="{{ $comment?->user?->profilePicture->file_dir }}" alt="Profile Picture"
+            <img src="{{ \App\Support\PublicFile::url($comment?->user?->profilePicture->file_dir) }}" alt="Profile Picture"
                 class="object-cover w-12 h-12 rounded-full" />
         @else
             <img src="https://ui-avatars.com/api/?name={{ urlencode($comment?->user?->name) }}&color=7F9CF5&background=EBF4FF"

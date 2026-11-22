@@ -322,21 +322,21 @@
         </div>
     </div>
 
-    <!-- Quick Actions -->
+    <!-- Quick Actions (icon + text turn white on hover; `!` beats daisyUI's own hover text colour) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6">
         <a href="{{ route('teacher.classrooms.index') }}"
-           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4">
+           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4 hover:!text-white">
             <i class="fi fi-rr-chalkboard text-2xl"></i>
             <span class="text-xs sm:text-sm">View Classrooms</span>
         </a>
         {{--c --}}
         <a href="{{ route('teacher.student.index') }}"
-           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4">
+           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4 hover:!text-white">
             <i class="fi fi-rr-users text-2xl"></i>
             <span class="text-xs sm:text-sm">View Students</span>
         </a>
         <a href="{{ route('teacher.grades.index') }}"
-           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4">
+           class="btn btn-outline btn-accent gap-2 flex-col h-auto py-4 hover:!text-white">
             <i class="fi fi-rr-diploma text-2xl"></i>
             <span class="text-xs sm:text-sm">Manage Grades</span>
         </a>

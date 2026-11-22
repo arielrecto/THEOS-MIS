@@ -3,7 +3,7 @@
     @php
         $loginContent = \App\Models\LoginContent::where('is_active', true)->with('backgroundImage')->first();
         $backgroundUrl = $loginContent?->backgroundImage?->file_dir
-            ? asset($loginContent->backgroundImage->file_dir)
+            ? \App\Support\PublicFile::url($loginContent->backgroundImage->file_dir)
             : asset('Theos.png');
         $loginTitle = $loginContent?->title ?? 'Login';
         $loginDescription = $loginContent?->description ?? null;

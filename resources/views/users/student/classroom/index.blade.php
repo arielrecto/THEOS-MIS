@@ -81,7 +81,7 @@
                             <!-- Teacher Avatar (responsive sizes) -->
                             <div class="absolute right-3 bottom-3">
                                 <div class="overflow-hidden w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full ring-4 ring-white">
-                                    <img src="{{ $myClassroom->teacher->profile->image }}"
+                                    <img src="{{ \App\Support\PublicFile::url($myClassroom->teacher->profile->image) }}"
                                          alt="{{ $myClassroom->teacher->name }}"
                                          class="object-cover w-full h-full">
                                 </div>
@@ -129,7 +129,7 @@
                             <!-- Teacher Avatar -->
                             <div class="absolute right-3 bottom-3">
                                 <div class="overflow-hidden w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full ring-4 ring-white">
-                                    <img src="{{ $classroom->teacher->profile->image }}"
+                                    <img src="{{ \App\Support\PublicFile::url($classroom->teacher->profile->image) }}"
                                          alt="{{ $classroom->teacher->name }}"
                                          class="object-cover w-full h-full">
                                 </div>

@@ -49,7 +49,7 @@
                             <div class="absolute right-3 bottom-3">
                                 <div class="overflow-hidden w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full ring-4 ring-white">
                                     @if($classroom->teacher->profile?->image)
-                                        <img src="{{ $classroom->teacher->profile->image }}"
+                                        <img src="{{ \App\Support\PublicFile::url($classroom->teacher->profile->image) }}"
                                              alt="{{ $classroom->teacher->name }}"
                                              class="object-cover w-full h-full grayscale">
                                     @else

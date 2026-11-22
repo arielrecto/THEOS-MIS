@@ -27,7 +27,7 @@
                         class="h-20 w-20 object-cover rounded-full">
                 @elseif ($user->profilePicture)
 
-                    <img src="{{ $user->profilePicture->file_dir }}" alt="Profile Picture"
+                    <img src="{{ \App\Support\PublicFile::url($user->profilePicture->file_dir) }}" alt="Profile Picture"
                         class="h-20 w-20 object-cover rounded-full">
                 @else
                     <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=7F9CF5&background=EBF4FF"

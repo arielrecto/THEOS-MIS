@@ -7,7 +7,7 @@
 
     // Get active main logo or default to logo-modified.png
     $mainLogo = Logo::where('type', 'main')->where('is_active', true)->latest()->first();
-    $logoPath = $mainLogo ? Storage::url($mainLogo->path) : asset('logo.jpg');
+    $logoPath = $mainLogo ? \App\Support\PublicFile::url($mainLogo->path) : asset('logo.jpg');
 @endphp
 
 {{-- Desktop / Tablet Sidebar --}}

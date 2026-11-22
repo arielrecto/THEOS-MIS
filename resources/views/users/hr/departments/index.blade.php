@@ -61,8 +61,9 @@
             </div>
         </div>
 
-        <!-- Departments panel: the layout wallpaper shows through except on the table / cards, which sit on white -->
-        <div>
+        <!-- Departments panel: the layout wallpaper shows through except on the table / cards, which sit on white.
+             x-data scopes the list / card view toggle (Alpine ignores directives outside a component). -->
+        <div x-data="{ view: 'list' }">
             <div>
                 <!-- Header -->
                 <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
@@ -74,13 +75,15 @@
                     <div class="flex gap-2 items-center">
                         <div class="hidden bg-white rounded-lg border md:flex border-slate-200">
                             <button type="button" class="px-2.5 h-8 rounded-l-lg"
-                                :class="$store.deptView === 'list' ? 'bg-slate-100 text-slate-800' : 'text-slate-500'"
-                                title="List view" aria-label="List view" @click="$store.deptView = 'list'">
+                                :class="view === 'list' ? 'bg-slate-100 text-slate-800' : 'text-slate-500'"
+                                :aria-pressed="view === 'list'"
+                                title="List view" aria-label="List view" @click="view = 'list'">
                                 <i class="flex fi fi-rr-list"></i>
                             </button>
                             <button type="button" class="px-2.5 h-8 rounded-r-lg border-l border-slate-200"
-                                :class="$store.deptView === 'card' ? 'bg-slate-100 text-slate-800' : 'text-slate-500'"
-                                title="Card view" aria-label="Card view" @click="$store.deptView = 'card'">
+                                :class="view === 'card' ? 'bg-slate-100 text-slate-800' : 'text-slate-500'"
+                                :aria-pressed="view === 'card'"
+                                title="Card view" aria-label="Card view" @click="view = 'card'">
                                 <i class="flex fi fi-rr-apps"></i>
                             </button>
                         </div>
@@ -154,7 +157,7 @@
 
                 <!-- Desktop: table -->
                 <div class="hidden overflow-x-auto mt-5 bg-white rounded-xl border shadow-md md:block border-slate-100"
-                    x-show="$store.deptView === 'list'">
+                    x-show="view === 'list'">
                     <table class="table w-full">
                         <thead>
                             <tr class="text-sm border-b border-slate-100 text-slate-600">
@@ -207,7 +210,7 @@
 
                 <!-- Desktop: card grid -->
                 <div class="hidden grid-cols-2 gap-4 mt-5 md:grid lg:grid-cols-3 xl:grid-cols-4"
-                    x-show="$store.deptView === 'card'" x-cloak>
+                    x-show="view === 'card'" x-cloak>
                     @forelse ($departments as $department)
                         <div class="flex flex-col gap-3 p-5 bg-white rounded-xl border shadow-sm transition-shadow border-slate-100 hover:shadow-md">
                             <div class="flex gap-2 justify-between items-start">
@@ -243,10 +246,6 @@
 
     @push('scripts')
         <script>
-            document.addEventListener('alpine:init', () => {
-                Alpine.store('deptView', 'list');
-            });
-
             async function toggleDepartmentStatus(id) {
                 try {
                     const response = await fetch(`{{ url('hr/departments') }}/${id}/toggle-status`, {

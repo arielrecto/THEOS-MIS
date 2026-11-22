@@ -16,7 +16,7 @@
                         <span class="label-text font-medium">Current Image</span>
                     </label>
                     <div class="relative w-full h-64 bg-gray-100 rounded-lg overflow-hidden">
-                        <img src="{{ Storage::url($program->path) }}" alt="{{ $program->title }}"
+                        <img src="{{ \App\Support\PublicFile::url($program->path) }}" alt="{{ $program->title }}"
                             class="w-full h-full object-cover" id="currentImage">
                     </div>
                 </div>

@@ -61,7 +61,7 @@
                     </div>
                     <div>
                         <p class="text-sm text-gray-600">Employee ID:</p>
-                        <p class="font-medium">{{ str_pad($employee->id, 6, '0', STR_PAD_LEFT) }}</p>
+                        <p class="font-medium">{{ $employee->employee_number }}</p>
                     </div>
                     <div>
                         <p class="text-sm text-gray-600">Department:</p>

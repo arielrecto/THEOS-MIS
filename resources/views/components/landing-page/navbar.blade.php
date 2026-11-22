@@ -9,7 +9,7 @@
         ->where('is_active', true)
         ->latest()
         ->first();
-    $logoPath = $mainLogo ? Storage::url($mainLogo->path) : asset('logo-modified.png');
+    $logoPath = $mainLogo ? \App\Support\PublicFile::url($mainLogo->path) : asset('logo-modified.png');
 @endphp
 
 <header x-data="{ isDrawerOpen: false }" class="sticky top-0 z-50 w-full bg-white shadow-md">

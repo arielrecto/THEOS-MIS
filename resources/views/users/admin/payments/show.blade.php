@@ -100,7 +100,7 @@
                     <div class="col-span-full">
                         <h3 class="font-medium text-gray-700 mb-3 text-sm sm:text-base">Payment Proof</h3>
                         <div class="w-full flex justify-center">
-                            <img src="{{ Storage::url($payment->attachment) }}"
+                            <img src="{{ \App\Support\PublicFile::url($payment->attachment) }}"
                                  alt="Payment Proof"
                                  class="w-full sm:w-auto max-w-full max-h-80 object-contain rounded-lg border" />
                         </div>

@@ -22,7 +22,7 @@
                     <div class="avatar">
                         <div class="w-24 h-24 rounded-full ring-2 ring-accent ring-offset-2 overflow-hidden">
                             @if($student->profilePicture)
-                                <img src="{{ asset($student->profilePicture->file_dir) }}"
+                                <img src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                      alt="{{ $student->name }}" class="object-cover w-full h-full">
                             @else
                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($student->name) }}&size=256&background=random"

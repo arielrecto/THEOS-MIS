@@ -33,7 +33,7 @@
                             <div class="flex items-start gap-3">
                                 <div class="w-14 h-14 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
                                     @if($founder->image?->file_dir)
-                                        <img src="{{ asset($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
+                                        <img src="{{ \App\Support\PublicFile::url($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-gray-400">
                                             <i class="fi fi-rr-user text-2xl"></i>
@@ -90,7 +90,7 @@
                                         <div class="flex items-center gap-3">
                                             <div class="w-10 h-10 rounded-lg overflow-hidden bg-gray-100">
                                                 @if($founder->image?->file_dir)
-                                                    <img src="{{ asset($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
+                                                    <img src="{{ \App\Support\PublicFile::url($founder->image->file_dir) }}" alt="{{ $founder->name }}" class="w-full h-full object-cover">
                                                 @else
                                                     <div class="w-full h-full flex items-center justify-center text-gray-400">
                                                         <i class="fi fi-rr-user"></i>

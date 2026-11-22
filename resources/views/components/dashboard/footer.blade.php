@@ -9,7 +9,7 @@
         ->orderByRaw("CASE WHEN type = 'footer' THEN 0 ELSE 1 END")
         ->latest()
         ->first();
-    $footerLogoUrl = $footerLogo ? Storage::url($footerLogo->path) : asset('logo.jpg');
+    $footerLogoUrl = $footerLogo ? \App\Support\PublicFile::url($footerLogo->path) : asset('logo.jpg');
 
     $activeYear = AcademicYear::where('status', AcademicYearStatus::Active->value)->latest()->first();
 @endphp

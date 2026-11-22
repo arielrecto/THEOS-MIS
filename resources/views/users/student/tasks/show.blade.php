@@ -83,13 +83,13 @@
 
                                     <div class="flex-shrink-0 ml-2 sm:ml-3 flex items-center gap-1 sm:gap-2">
                                         @if ($attachment->extension === 'url')
-                                            <a href="{{ asset($attachment->file) }}"
+                                            <a href="{{ \App\Support\PublicFile::url($attachment->file) }}"
                                                class="btn btn-ghost btn-xs sm:btn-sm"
                                                target="_blank" rel="noopener noreferrer">
                                                 <i class="fi fi-rr-eye text-accent text-sm sm:text-base"></i>
                                             </a>
                                         @else
-                                            <a href="{{ asset($attachment->file) }}"
+                                            <a href="{{ \App\Support\PublicFile::url($attachment->file) }}"
                                                class="btn btn-ghost btn-xs sm:btn-sm"
                                                download>
                                                 <i class="fi fi-rr-download text-accent text-sm sm:text-base"></i>
@@ -146,12 +146,12 @@
                                         </div>
                                     </div>
                                     <div class="flex gap-1 sm:gap-2 ml-2">
-                                        <a href="{{ asset($attachment->file_dir) }}"
+                                        <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}"
                                            class="btn btn-ghost btn-xs sm:btn-sm"
                                            target="_blank" rel="noopener noreferrer">
                                             <i class="fi fi-rr-eye text-accent text-sm sm:text-base"></i>
                                         </a>
-                                        <a href="{{ asset($attachment->file_dir) }}"
+                                        <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}"
                                            class="btn btn-ghost btn-xs sm:btn-sm"
                                            download>
                                             <i class="fi fi-rr-download text-accent text-sm sm:text-base"></i>

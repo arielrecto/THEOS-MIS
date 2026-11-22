@@ -31,7 +31,7 @@
             @forelse($programs as $program)
                 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
                     <div class="aspect-video relative group">
-                        <img src="{{ Storage::url($program->path) }}" alt="{{ $program->title }}"
+                        <img src="{{ \App\Support\PublicFile::url($program->path) }}" alt="{{ $program->title }}"
                             class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
                             <div class="absolute inset-0 flex items-center justify-center gap-2">

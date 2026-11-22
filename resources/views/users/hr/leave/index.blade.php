@@ -69,32 +69,7 @@
             </div>
         </div>
 
-        <!-- Calendar Section -->
-        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold">Leave Calendar</h2>
-                <div class="flex flex-col lg:flex-row lg:items-center gap-4">
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-warning"></span>
-                        <span class="text-sm">Pending</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-success"></span>
-                        <span class="text-sm">Approved</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-error"></span>
-                        <span class="text-sm">Rejected</span>
-                    </div>
-                </div>
-            </div>
-
-            <div x-data="leaveCalendar" x-ref="calendar" data-events='@json($calendarEvents)'
-                class="hidden lg:flex min-h-[600px]">
-            </div>
-        </div>
-
-        <!-- Filters -->
+        <!-- Filters (sit directly under the stat cards; the calendar follows the table) -->
         <div class="bg-white rounded-lg shadow-sm mb-6">
             <div class="p-4 border-b">
                 <form class="flex flex-col lg:flex-row lg:flex-wrap lg:items-end gap-4">
@@ -125,14 +100,20 @@
                         </label>
                         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
                             <input type="date" name="start_date"
-                                class="input input-bordered input-sm w-full lg:w-auto" +
+                                class="input input-bordered input-sm w-full lg:w-auto"
                                 value="{{ request('start_date') }}">
                             <span class="hidden lg:inline">to</span>
                             <input type="date" name="end_date" class="input input-bordered input-sm w-full lg:w-auto"
-                                + value="{{ request('end_date') }}">
+                                value="{{ request('end_date') }}">
                         </div>
                     </div>
-                    <div class="form-control">
+                    <div class="flex gap-2 items-center">
+                        <a href="{{ route('hr.reports.leave', request()->only(['search', 'status', 'start_date', 'end_date'])) }}"
+                           target="_blank"
+                           class="gap-2 text-white btn btn-error btn-sm"
+                           title="Generate a leave report for the requests listed below">
+                            <i class="fi fi-rr-file-pdf"></i> PDF
+                        </a>
                         <button type="submit" class="btn btn-sm">Apply Filters</button>
                     </div>
                 </form>
@@ -149,7 +130,7 @@
                             <div
                                 class="w-12 h-12 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center">
                                 @if ($request->employee->photo)
-                                    <img src="{{ Storage::url($request->employee->photo) }}" alt="Avatar"
+                                    <img src="{{ \App\Support\PublicFile::url($request->employee->photo) }}" alt="Avatar"
                                         class="w-full h-full object-cover">
                                 @else
                                     <i class="fi fi-rr-user text-accent text-2xl"></i>
@@ -292,7 +273,7 @@
                                         <div class="avatar">
                                             <div class="w-12 h-12 rounded-full overflow-hidden">
                                                 @if ($request->employee->photo)
-                                                    <img src="{{ Storage::url($request->employee->photo) }}"
+                                                    <img src="{{ \App\Support\PublicFile::url($request->employee->photo) }}"
                                                         alt="Avatar" class="object-cover w-full h-full">
                                                 @else
                                                     <div
@@ -310,7 +291,7 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="capitalize text-sm">{{ ucfirst($request->type) }}</td>
+                                <td class="capitalize text-sm">{{ ucfirst($request->leave_type) }}</td>
                                 <td>
                                     <div class="text-sm">{{ date('M d, Y', strtotime($request->start_date)) }} -
                                         {{ date('M d, Y', strtotime($request->end_date)) }}</div>
@@ -415,6 +396,31 @@
 
             <div class="p-4 border-t">
                 {{ $leaves->links() }}
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold">Leave Calendar</h2>
+                <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-warning"></span>
+                        <span class="text-sm">Pending</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-success"></span>
+                        <span class="text-sm">Approved</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-error"></span>
+                        <span class="text-sm">Rejected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div x-data="leaveCalendar" x-ref="calendar" data-events='@json($calendarEvents)'
+                class="hidden lg:flex min-h-[600px]">
             </div>
         </div>
     </div>

@@ -58,7 +58,7 @@
                                 </div>
 
                                 <div class="flex flex-col md:flex-row gap-2 w-full sm:w-auto">
-                                    <a href="{{ asset($announcement->file_dir) }}"
+                                    <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}"
                                        class="btn btn-sm btn-accent w-full sm:w-auto inline-flex items-center justify-center"
                                        download
                                        aria-label="Download attachment">

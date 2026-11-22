@@ -160,7 +160,7 @@
                         </div>
 
                         <!-- Responsive avatar: smaller on narrow screens -->
-                        <img src="{{ $classroom->teacher->profile->image }}" alt="teacher"
+                        <img src="{{ \App\Support\PublicFile::url($classroom->teacher->profile->image) }}" alt="teacher"
                             class="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded-full flex-shrink-0">
                     </a>
 

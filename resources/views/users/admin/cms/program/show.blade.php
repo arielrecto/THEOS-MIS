@@ -32,7 +32,7 @@
         <div class="mx-4 sm:mx-6 bg-white rounded-lg shadow-sm overflow-hidden">
             <!-- Image -->
             <div class="aspect-video relative w-full bg-gray-100">
-                <img src="{{ Storage::url($program->path) }}"
+                <img src="{{ \App\Support\PublicFile::url($program->path) }}"
                      alt="{{ $program->title }}"
                      class="w-full h-full object-cover">
             </div>

@@ -74,7 +74,7 @@
                                                     {{ number_format($attachment->file_size / 1024, 2) }} KB
                                                 </p>
                                             </div>
-                                            <a href="{{ Storage::url($attachment->file_dir) }}" target="_blank"
+                                            <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}" target="_blank"
                                                 class="btn btn-ghost btn-sm">
                                                 <i class="fi fi-rr-eye"></i>
                                             </a>
@@ -424,7 +424,7 @@
                                         </p>
                                         @if ($account->qr_image_path)
                                             <button
-                                                onclick="showQRModal('{{ Storage::url($account->qr_image_path) }}')"
+                                                onclick="showQRModal('{{ $account->qr_image_url }}')"
                                                 class="btn btn-ghost btn-sm gap-2">
                                                 <i class="fi fi-rr-qrcode"></i>
                                                 View QR Code

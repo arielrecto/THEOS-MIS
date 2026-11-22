@@ -28,6 +28,13 @@
                         </option>
                     @endforeach
                 </select>
+
+                <a href="{{ route('teacher.student.print-list', request()->only(['classroom_id'])) }}"
+                   target="_blank"
+                   class="gap-2 text-white btn btn-error btn-sm"
+                   title="Generate a PDF report of the students listed below">
+                    <i class="fi fi-rr-file-pdf"></i> PDF
+                </a>
             </div>
 
             <div class="text-sm md:text-base text-gray-500 mt-2 md:mt-0">
@@ -58,7 +65,7 @@
                                         <div class="w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden">
                                             @if($student->profilePicture?->file_dir)
                                                 <img class="object-cover w-full h-full"
-                                                    src="{{ Storage::url($student->profilePicture->file_dir) }}"
+                                                    src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                                     alt="Student Profile">
                                             @else
                                                 <img class="object-cover w-full h-full"

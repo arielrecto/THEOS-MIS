@@ -17,7 +17,7 @@
             {{-- Show existing image if available --}}
             @if($announcement->file_dir)
                 <div class="mb-4">
-                    <img src="{{ Storage::url($announcement->file_dir) }}"
+                    <img src="{{ \App\Support\PublicFile::url($announcement->file_dir) }}"
                          class="w-full h-64 object-cover rounded-lg"
                          alt="Current announcement image">
                 </div>
@@ -97,7 +97,7 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center space-x-2">
-                                    <a href="{{ Storage::url($attachment->file_dir) }}"
+                                    <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}"
                                        class="btn btn-sm btn-ghost text-accent hover:text-accent-focus"
                                        target="_blank">
                                         <i class="fi fi-rr-eye"></i>

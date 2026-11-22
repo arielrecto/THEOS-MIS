@@ -18,7 +18,7 @@
     use Illuminate\Support\Facades\Storage;
 
     $mainLogo = Logo::where('type', 'main')->where('is_active', true)->latest()->first();
-    $logoPath = $mainLogo ? Storage::url($mainLogo->path) : asset('logo.jpg');
+    $logoPath = $mainLogo ? \App\Support\PublicFile::url($mainLogo->path) : asset('logo.jpg');
 
     $activeEnrollment = Enrollment::where('status', EnrollmentStatus::ONGOING)->latest()->first();
     $aboutUs = AboutUs::first();
@@ -193,7 +193,7 @@
                 <div
                     class="bg-white rounded-xl shadow-lg overflow-hidden group hover:shadow-xl transition-all duration-300">
                     <div class="aspect-w-16 aspect-h-9 overflow-hidden relative">
-                        <img src="{{ Storage::url($program->path) }}" alt="{{ $program->title }}"
+                        <img src="{{ \App\Support\PublicFile::url($program->path) }}" alt="{{ $program->title }}"
                             class="w-full min-h-96 object-cover transform transition-transform duration-500 group-hover:scale-110"
                             onerror="this.src='https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&auto=format&fit=crop'">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -235,7 +235,7 @@
         @forelse ($announcements as $announcement)
             <div
                 class="bg-white rounded-lg shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow">
-                <img src="{{ asset($announcement->image) }}" alt="Announcement Image" class="w-full h-48 object-cover">
+                <img src="{{ \App\Support\PublicFile::url($announcement->image) }}" alt="Announcement Image" class="w-full h-48 object-cover">
                 <div class="p-6">
                     <h3 class="text-xl font-bold text-gray-800 mb-2">{{ $announcement->title }}</h3>
                     <p class="text-sm text-gray-500 mb-3">

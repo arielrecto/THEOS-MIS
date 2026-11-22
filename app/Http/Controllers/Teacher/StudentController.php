@@ -20,17 +20,39 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $classroom_id = $request->classroom_id;
-        $query = User::role(UserRoles::STUDENT->value)->with(['profile', 'profilePicture', 'asStudentClassrooms']);
-
-        if ($classroom_id) {
-            $query->whereHas('asStudentClassrooms', function ($query) use ($classroom_id) {
-                $query->where('classroom_id', $classroom_id);
-            });
-        }
-
-        $students = $query->latest()->paginate(10);
+        $students = $this->filteredStudents($request)->latest()->paginate(10)->withQueryString();
 
         return view('users.teacher.student.index', compact('students', 'classroom_id'));
+    }
+
+    /**
+     * Printable / PDF report of the students matching the current classroom filter.
+     */
+    public function printList(Request $request)
+    {
+        $students = $this->filteredStudents($request)
+            ->with('asStudentClassrooms.classroom.subject')
+            ->latest()
+            ->get();
+
+        $classroom = $request->filled('classroom_id')
+            ? Classroom::with(['subject', 'strand'])->find($request->classroom_id)
+            : null;
+
+        return view('users.teacher.student.print-list', compact('students', 'classroom'));
+    }
+
+    /**
+     * Student query with the Students page's classroom filter applied.
+     * Shared by the table and its PDF report so both always list the same students.
+     */
+    private function filteredStudents(Request $request)
+    {
+        return User::role(UserRoles::STUDENT->value)
+            ->with(['profile', 'profilePicture', 'asStudentClassrooms'])
+            ->when($request->classroom_id, fn($query, $classroomId) =>
+                $query->whereHas('asStudentClassrooms', fn($q) => $q->where('classroom_id', $classroomId))
+            );
     }
 
     public function show(string $id, Request $request)

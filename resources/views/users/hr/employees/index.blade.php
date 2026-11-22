@@ -85,7 +85,7 @@
                         <div class="flex items-start gap-3">
                             <div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
                                 @if($employee->photo)
-                                    <img src="{{ Storage::url($employee->photo) }}" alt="Avatar" class="w-full h-full object-cover">
+                                    <img src="{{ \App\Support\PublicFile::url($employee->photo) }}" alt="Avatar" class="w-full h-full object-cover">
                                 @else
                                     <div class="bg-accent/10 w-full h-full flex items-center justify-center">
                                         <i class="fi fi-rr-user text-accent text-xl"></i>
@@ -148,8 +148,8 @@
                                 <form action="{{ route('hr.employees.toggle-hr', $employee) }}" method="POST">
                                     @csrf @method('PATCH')
                                     <button type="submit"
-                                            class="btn btn-xs {{ $employee->user->hasRole('hr') ? 'btn-warning' : 'btn-ghost' }}"
-                                            title="{{ $employee->user->hasRole('hr') ? 'Remove HR Role' : 'Add HR Role' }}">
+                                            class="btn btn-xs {{ $employee->user->hasRole(\App\Enums\UserRoles::HUMAN_RESOURCE->value) ? 'btn-warning' : 'btn-ghost' }}"
+                                            title="{{ $employee->user->hasRole(\App\Enums\UserRoles::HUMAN_RESOURCE->value) ? 'Remove HR Role' : 'Add HR Role' }}">
                                         <i class="fi fi-rr-briefcase"></i>
                                     </button>
                                 </form>
@@ -199,7 +199,7 @@
                                             <div class="avatar flex-shrink-0">
                                                 <div class="w-12 h-12 rounded-full overflow-hidden">
                                                     @if($employee->photo)
-                                                        <img src="{{ Storage::url($employee->photo) }}" alt="Avatar" class="object-cover w-full h-full">
+                                                        <img src="{{ \App\Support\PublicFile::url($employee->photo) }}" alt="Avatar" class="object-cover w-full h-full">
                                                     @else
                                                         <div class="bg-accent/10 w-full h-full flex items-center justify-center">
                                                             <i class="fi fi-rr-user text-accent text-xl"></i>
@@ -263,8 +263,8 @@
                                             <form action="{{ route('hr.employees.toggle-hr', $employee) }}" method="POST" class="inline">
                                                 @csrf @method('PATCH')
                                                 <button type="submit"
-                                                        class="btn btn-sm {{ $employee->user->hasRole('hr') ? 'btn-warning' : 'btn-ghost' }}"
-                                                        title="{{ $employee->user->hasRole('hr') ? 'Remove HR Role' : 'Add HR Role' }}">
+                                                        class="btn btn-sm {{ $employee->user->hasRole(\App\Enums\UserRoles::HUMAN_RESOURCE->value) ? 'btn-warning' : 'btn-ghost' }}"
+                                                        title="{{ $employee->user->hasRole(\App\Enums\UserRoles::HUMAN_RESOURCE->value) ? 'Remove HR Role' : 'Add HR Role' }}">
                                                     <i class="fi fi-rr-briefcase"></i>
                                                 </button>
                                             </form>

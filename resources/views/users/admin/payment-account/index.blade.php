@@ -18,7 +18,7 @@
                     <div class="flex items-start gap-3">
                         <div class="flex-shrink-0">
                             @if($account->qr_image_path)
-                                <img src="{{ Storage::url($account->qr_image_path) }}"
+                                <img src="{{ $account->qr_image_url }}"
                                      alt="QR Code"
                                      class="w-14 h-14 object-cover rounded">
                             @else
@@ -110,7 +110,7 @@
                             <td class="align-middle font-mono">{{ $account->account_number }}</td>
                             <td class="align-middle">
                                 @if($account->qr_image_path)
-                                    <img src="{{ Storage::url($account->qr_image_path) }}"
+                                    <img src="{{ $account->qr_image_url }}"
                                          alt="QR Code"
                                          class="w-12 h-12 object-cover rounded">
                                 @else

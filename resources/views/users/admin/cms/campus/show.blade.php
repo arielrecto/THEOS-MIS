@@ -31,7 +31,7 @@
                 <div class="md:col-span-2 bg-gray-100">
                     <div class="aspect-video md:aspect-square w-full">
                         @if($campus->image?->file_dir)
-                            <img src="{{ asset($campus->image->file_dir) }}" alt="{{ $campus->name }}" class="w-full h-full object-cover">
+                            <img src="{{ \App\Support\PublicFile::url($campus->image->file_dir) }}" alt="{{ $campus->name }}" class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-gray-400">
                                 <i class="fi fi-rr-school text-5xl"></i>

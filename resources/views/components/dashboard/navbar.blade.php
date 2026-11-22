@@ -9,7 +9,7 @@
 
     // Get active main logo or default to logo-modified.png
     $mainLogo = Logo::where('type', 'main')->where('is_active', true)->latest()->first();
-    $logoPath = $mainLogo ? Storage::url($mainLogo->path) : asset('logo.jpg');
+    $logoPath = $mainLogo ? \App\Support\PublicFile::url($mainLogo->path) : asset('logo.jpg');
 
 @endphp
 
@@ -114,10 +114,10 @@
                         aria-expanded="false">
                         <div class="w-10 rounded-full overflow-hidden">
                             @if ($user?->profile?->image)
-                                <img src="{{ $user->profile->image }}" alt="Profile Picture"
+                                <img src="{{ \App\Support\PublicFile::url($user->profile->image) }}" alt="Profile Picture"
                                     class="object-cover w-full h-full" />
                             @elseif ($user->profilePicture)
-                                <img src="{{ $user->profilePicture->file_dir }}" alt="Profile Picture"
+                                <img src="{{ \App\Support\PublicFile::url($user->profilePicture->file_dir) }}" alt="Profile Picture"
                                     class="object-cover w-full h-full" />
                             @else
                                 <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=7F9CF5&background=EBF4FF"
@@ -139,6 +139,10 @@
                         @if (Auth::user()->hasRole('admin'))
                             <li><a href="{{ route('admin.dashboard') }}" class="flex gap-2 items-center"><i
                                         class="fi fi-rr-shield"></i> Admin</a></li>
+                        @endif
+
+                        {{-- Same roles the HR portal's route guard allows (admin | human-resource) --}}
+                        @if (Auth::user()->hasAnyRole([\App\Enums\UserRoles::ADMIN->value, \App\Enums\UserRoles::HUMAN_RESOURCE->value]))
                             <li><a href="{{ route('hr.dashboard') }}" class="flex gap-2 items-center"><i
                                         class="fi fi-rr-briefcase"></i> HR</a></li>
                         @endif
@@ -189,10 +193,10 @@
                 <div class="flex items-center gap-3">
                     <div class="w-10 rounded-full overflow-hidden">
                         @if ($user?->profile?->image)
-                            <img src="{{ $user->profile->image }}" alt="Profile Picture"
+                            <img src="{{ \App\Support\PublicFile::url($user->profile->image) }}" alt="Profile Picture"
                                 class="object-cover w-full h-full" />
                         @elseif ($user->profilePicture)
-                            <img src="{{ $user->profilePicture->file_dir }}" alt="Profile Picture"
+                            <img src="{{ \App\Support\PublicFile::url($user->profilePicture->file_dir) }}" alt="Profile Picture"
                                 class="object-cover w-full h-full" />
                         @else
                             <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&color=7F9CF5&background=EBF4FF"

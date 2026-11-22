@@ -86,7 +86,7 @@
                                         <div class="avatar">
                                             <div class="w-12 h-12 rounded-full">
                                                 @if ($employee->photo)
-                                                    <img src="{{ Storage::url($employee->photo) }}" alt="Avatar">
+                                                    <img src="{{ \App\Support\PublicFile::url($employee->photo) }}" alt="Avatar">
                                                 @else
                                                     <div
                                                         class="bg-accent/10 w-full h-full flex items-center justify-center">

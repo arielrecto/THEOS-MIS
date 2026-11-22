@@ -39,7 +39,7 @@
 
                             <div class="flex-shrink-0 self-start sm:self-center">
                                 @if (optional($classroom->teacher->profile)->image)
-                                    <img src="{{ $classroom->teacher->profile->image }}"
+                                    <img src="{{ \App\Support\PublicFile::url($classroom->teacher->profile->image) }}"
                                          alt="{{ $classroom->teacher->name }}"
                                          class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 object-cover rounded-full border-2 border-white shadow-sm" />
                                 @else

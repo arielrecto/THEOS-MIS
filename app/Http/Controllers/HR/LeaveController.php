@@ -19,27 +19,11 @@ class LeaveController extends Controller
 
     public function index(Request $request)
     {
-        $query = Leave::with(['employee.position', 'employee.user']);
-
-        if ($request->filled('search')) {
-            $query->whereHas('employee', function($q) use ($request) {
-                $q->where('first_name', 'like', "%{$request->search}%")
-                  ->orWhere('last_name', 'like', "%{$request->search}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled(['start_date', 'end_date'])) {
-            $query->whereBetween('start_date', [
-                $request->start_date,
-                $request->end_date
-            ]);
-        }
-
-        $leaves = $query->latest()->paginate(10);
+        $leaves = Leave::with(['employee.position', 'employee.user'])
+            ->filter($request->only(['search', 'status', 'start_date', 'end_date']))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         // Statistics
         $pendingCount = Leave::where('status', 'pending')->count();
@@ -69,7 +53,7 @@ class LeaveController extends Controller
                     'end' => Carbon::parse($leave->end_date)->addDay()->format('Y-m-d'),
                     'color' => $statusColors[$leave->status],
                     'extendedProps' => [
-                        'type' => ucfirst($leave->type),
+                        'type' => ucfirst($leave->leave_type),
                         'duration' => Carbon::parse($leave->start_date)->diffInDays($leave->end_date) + 1 . ' days',
                         'reason' => $leave->reason,
                         'status' => ucfirst($leave->status)

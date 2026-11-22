@@ -130,7 +130,7 @@
             <div class="flex items-start gap-6 mb-6">
                 <div class="flex-shrink-0">
                     @if($student->profilePicture)
-                        <img src="{{ asset($student->profilePicture->file_dir) }}"
+                        <img src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                              alt="Student Photo"
                              class="w-32 h-32 rounded-lg object-cover border-2 border-gray-300">
                     @else

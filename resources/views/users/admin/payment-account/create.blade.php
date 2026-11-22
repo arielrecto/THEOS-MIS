@@ -87,7 +87,7 @@
 
                 @if(isset($paymentAccount) && $paymentAccount->qr_image_path)
                     <div class="mt-2">
-                        <img src="{{ Storage::url($paymentAccount->qr_image_path) }}" 
+                        <img src="{{ $paymentAccount->qr_image_url }}" 
                              alt="Current QR Code"
                              class="w-32 h-32 object-cover rounded">
                     </div>

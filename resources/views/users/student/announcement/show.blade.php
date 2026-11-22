@@ -71,7 +71,7 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <a href="{{ asset($attachment->file_dir) }}"
+                                        <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}"
                                            class="btn btn-sm btn-accent"
                                            download>
                                             Download
@@ -96,7 +96,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <a href="{{ asset($announcement->file_dir) }}"
+                                <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}"
                                    class="btn btn-sm btn-accent"
                                    download>
                                     Download

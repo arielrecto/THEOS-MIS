@@ -35,6 +35,15 @@ class EmployeeProfile extends Model
     ];
 
     /**
+     * The employee ID shown everywhere (HR records, prints, the employee's own dashboard):
+     * the employee record's id, zero-padded to 6 digits.
+     */
+    public function getEmployeeNumberAttribute(): string
+    {
+        return str_pad($this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Employees on the roster, i.e. everyone except archived records.
      */
     public function scopeCurrent($query)

@@ -141,7 +141,7 @@
                             @foreach($paymentAccounts as $account)
                                 <div class="border border-base-300 rounded-lg p-4 flex items-start gap-3">
                                     @if($account->qr_image_path)
-                                        <img src="{{ asset($account->qr_image_path) }}" alt="QR Code" class="w-16 h-16 object-contain rounded">
+                                        <img src="{{ $account->qr_image_url }}" alt="QR Code" class="w-16 h-16 object-contain rounded">
                                     @else
                                         <div class="w-16 h-16 bg-base-200 rounded flex items-center justify-center">
                                             <i class="fi fi-rr-credit-card text-2xl text-gray-400"></i>

@@ -163,7 +163,7 @@
                 <article class="flex items-start gap-3 bg-base-100 p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow">
                     <div class="flex-shrink-0">
                         @if($student->profilePicture)
-                            <img src="{{ asset($student->profilePicture->file_dir) }}"
+                            <img src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                  alt="{{ $student->name }}"
                                  class="w-12 h-12 rounded-full object-cover bg-gray-100">
                         @else
@@ -243,7 +243,7 @@
                             <td>
                                 <div class="flex items-center gap-3">
                                     @if($student->profilePicture)
-                                        <img src="{{ asset($student->profilePicture->file_dir) }}"
+                                        <img src="{{ \App\Support\PublicFile::url($student->profilePicture->file_dir) }}"
                                              alt="{{ $student->name }}"
                                              class="w-10 h-10 rounded-full object-cover">
                                     @else

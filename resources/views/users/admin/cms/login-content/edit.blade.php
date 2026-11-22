@@ -43,7 +43,7 @@
 
                     @if($loginContent->backgroundImage?->file_dir)
                         <div class="mb-3 rounded-lg overflow-hidden bg-gray-100 border">
-                            <img src="{{ asset($loginContent->backgroundImage->file_dir) }}" alt="{{ $loginContent->title }}" class="w-full h-48 object-cover">
+                            <img src="{{ \App\Support\PublicFile::url($loginContent->backgroundImage->file_dir) }}" alt="{{ $loginContent->title }}" class="w-full h-48 object-cover">
                         </div>
                         <label class="inline-flex items-center gap-2 cursor-pointer text-sm mb-2">
                             <input type="checkbox" name="remove_background_image" value="1" class="checkbox checkbox-sm" />

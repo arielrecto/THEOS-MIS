@@ -28,12 +28,12 @@ class LeaveController extends Controller
 
             return [
                 'id' => $leave->id,
-                'title' => ucfirst($leave->type) . ' Leave',
+                'title' => ucfirst($leave->leave_type) . ' Leave',
                 'start' => Carbon::parse($leave->start_date)->format('Y-m-d'),
                 'end' => Carbon::parse($leave->end_date)->addDay()->format('Y-m-d'),
                 'color' => $statusColors[$leave->status],
                 'extendedProps' => [
-                    'type' => ucfirst($leave->type),
+                    'type' => ucfirst($leave->leave_type),
                     'duration' => Carbon::parse($leave->start_date)->diffInDays($leave->end_date) + 1 . ' days',
                     'reason' => $leave->reason,
                     'status' => ucfirst($leave->status)

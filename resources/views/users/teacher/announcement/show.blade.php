@@ -79,7 +79,7 @@
                                                 <p class="text-xs text-gray-500 truncate">{{ \Illuminate\Support\Str::limit($attachment->mime ?? '', 30) }}</p>
                                             </div>
                                         </div>
-                                        <a href="{{ asset($attachment->file_dir) }}" class="ml-3 btn btn-sm btn-accent flex-shrink-0" download>
+                                        <a href="{{ \App\Support\PublicFile::url($attachment->file_dir) }}" class="ml-3 btn btn-sm btn-accent flex-shrink-0" download>
                                             <i class="fi fi-rr-download mr-1"></i>
                                             <span class="hidden sm:inline">Download</span>
                                         </a>
@@ -102,7 +102,7 @@
                                         <p class="text-xs text-gray-500 truncate">{{ basename($announcement->file_dir) }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ asset($announcement->file_dir) }}" class="ml-3 btn btn-sm btn-accent flex-shrink-0" download>
+                                <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}" class="ml-3 btn btn-sm btn-accent flex-shrink-0" download>
                                     <i class="fi fi-rr-download mr-1"></i>
                                     <span class="hidden sm:inline">Download</span>
                                 </a>

@@ -115,7 +115,7 @@
                                         {{ __('View') }}
                                     </a>
                                     @if ($announcement->file_dir)
-                                        <a href="{{ asset($announcement->file_dir) }}" download
+                                        <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}" download
                                             class="btn btn-sm btn-ghost">
                                             <i class="fi fi-rr-download mr-2"></i>
                                             {{ __('Download') }}
@@ -156,7 +156,7 @@
                                 <i class="fi fi-rr-eye mr-1"></i> {{ __('View') }}
                             </a>
                             @if ($announcement->file_dir)
-                                <a href="{{ asset($announcement->file_dir) }}" download class="btn btn-xs btn-ghost">
+                                <a href="{{ \App\Support\PublicFile::url($announcement->file_dir) }}" download class="btn btn-xs btn-ghost">
                                     <i class="fi fi-rr-download mr-1"></i> {{ __('Download') }}
                                 </a>
                             @endif

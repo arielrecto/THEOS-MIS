@@ -61,7 +61,7 @@
                             <div class="border rounded-lg p-3 flex flex-col sm:flex-row items-start gap-3">
                                 <div class="w-full sm:w-36 flex-shrink-0">
                                     <div class="aspect-[4/3] sm:aspect-video bg-gray-100 rounded overflow-hidden flex items-center justify-center">
-                                        <img src="{{ Storage::url($logo->path) }}"
+                                        <img src="{{ \App\Support\PublicFile::url($logo->path) }}"
                                              alt="{{ $logo->name }}"
                                              class="w-full h-full object-contain" />
                                     </div>
@@ -110,7 +110,7 @@
                                         </div>
 
                                         <div class="flex items-center gap-2">
-                                            {{-- <a href="{{ Storage::url($logo->path) }}" target="_blank" class="text-xs text-primary underline">Open</a> --}}
+                                            {{-- <a href="{{ \App\Support\PublicFile::url($logo->path) }}" target="_blank" class="text-xs text-primary underline">Open</a> --}}
                                             {{-- <a href="{{ route('admin.CMS.logos.edit', $logo) }}" class="hidden sm:inline text-xs text-primary">Edit</a> --}}
                                         </div>
                                     </div>

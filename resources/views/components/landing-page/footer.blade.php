@@ -11,7 +11,7 @@
         ->orderByRaw("CASE WHEN type = 'footer' THEN 0 ELSE 1 END")
         ->latest()
         ->first();
-    $footerLogoUrl = $footerLogo ? Storage::url($footerLogo->path) : asset('logo-modified.png');
+    $footerLogoUrl = $footerLogo ? \App\Support\PublicFile::url($footerLogo->path) : asset('logo-modified.png');
 
     $aboutUs = AboutUs::first();
     $contactUs = ContactUs::first();

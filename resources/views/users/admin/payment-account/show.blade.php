@@ -38,7 +38,7 @@
                     <div class="sm:col-span-1">
                         <h3 class="text-sm font-medium text-gray-500 mb-2">QR Code</h3>
                         <div class="flex justify-center sm:justify-start">
-                            <img src="{{ Storage::url($paymentAccount->qr_image_path) }}"
+                            <img src="{{ $paymentAccount->qr_image_url }}"
                                  alt="QR Code"
                                  class="w-32 h-32 sm:w-48 sm:h-48 object-cover rounded">
                         </div>

@@ -57,7 +57,7 @@
                     @if($campus->image?->file_dir)
                         <div class="mb-3 flex items-start gap-3 p-3 rounded-lg bg-gray-50">
                             <div class="w-20 h-14 rounded overflow-hidden bg-gray-100 flex-shrink-0">
-                                <img src="{{ asset($campus->image->file_dir) }}" alt="{{ $campus->name }}" class="w-full h-full object-cover">
+                                <img src="{{ \App\Support\PublicFile::url($campus->image->file_dir) }}" alt="{{ $campus->name }}" class="w-full h-full object-cover">
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-sm font-medium text-gray-800 truncate">{{ $campus->image->name ?? 'Current image' }}</div>
