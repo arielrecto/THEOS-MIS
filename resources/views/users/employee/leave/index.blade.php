@@ -68,33 +68,8 @@
             </div>
         </div>
 
-        <!-- Calendar -->
-        <div class="p-4 sm:p-6 mb-6 bg-white rounded-lg shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
-                <h2 class="text-lg sm:text-xl font-semibold">Leave Calendar</h2>
-                <div class="flex flex-col md:flex-row gap-4 md:items-center text-sm">
-                    <div class="flex gap-2 items-center">
-                        <span class="w-3 h-3 rounded-full bg-warning"></span>
-                        <span>Pending</span>
-                    </div>
-                    <div class="flex gap-2 items-center">
-                        <span class="w-3 h-3 rounded-full bg-success"></span>
-                        <span>Approved</span>
-                    </div>
-                    <div class="flex gap-2 items-center">
-                        <span class="w-3 h-3 rounded-full bg-error"></span>
-                        <span>Rejected</span>
-                    </div>
-                </div>
-            </div>
-
-            <div x-data="leaveCalendar" x-ref="calendar" data-events='@json($calendarEvents)'
-                class="min-h-[300px] sm:min-h-[420px] md:min-h-[500px] hidden md:flex">
-            </div>
-        </div>
-
         <!-- Leave History -->
-        <div class="bg-white rounded-lg shadow-sm">
+        <div class="mb-6 bg-white rounded-lg shadow-sm">
             <div class="p-4 border-b">
                 <h2 class="text-lg font-semibold">Leave History</h2>
             </div>
@@ -189,6 +164,31 @@
 
             <div class="p-4 border-t">
                 {{ $leaves->links() }}
+            </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="p-4 sm:p-6 mb-6 bg-white rounded-lg shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
+                <h2 class="text-lg sm:text-xl font-semibold">Leave Calendar</h2>
+                <div class="flex flex-col md:flex-row gap-4 md:items-center text-sm">
+                    <div class="flex gap-2 items-center">
+                        <span class="w-3 h-3 rounded-full bg-warning"></span>
+                        <span>Pending</span>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <span class="w-3 h-3 rounded-full bg-success"></span>
+                        <span>Approved</span>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <span class="w-3 h-3 rounded-full bg-error"></span>
+                        <span>Rejected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div x-data="leaveCalendar" x-ref="calendar" data-events='@json($calendarEvents)'
+                class="min-h-[300px] sm:min-h-[420px] md:min-h-[500px] hidden md:flex">
             </div>
         </div>
     </div>

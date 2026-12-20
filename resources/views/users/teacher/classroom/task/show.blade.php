@@ -1,6 +1,6 @@
 <x-dashboard.teacher.base>
 
-    <x-dashboard.page-title :back_url="route('teacher.tasks.index', ['classroom_id' => $task->classroom->id])" :title="_('tasks')" />
+    <x-dashboard.page-title :back_url="route('teacher.tasks.index', ['classroom_id' => $task->classroom->id])" :title="__('tasks')" />
     <x-notification-message />
     <div class="panel min-h-96">
 

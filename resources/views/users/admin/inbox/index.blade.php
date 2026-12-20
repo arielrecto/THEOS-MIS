@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Inbox')" />
+    <x-dashboard.page-title :title="__('Inbox')" />
 
     <div class="content-card">
         <div class="flex flex-col gap-2">

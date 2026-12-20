@@ -1,6 +1,6 @@
 <x-dashboard.teacher.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Classrooms Create')" :back_url="route('teacher.classrooms.index')"/>
+    <x-dashboard.page-title :title="__('Classrooms Create')" :back_url="route('teacher.classrooms.index')"/>
 
     <div class="panel min-h-96">
 

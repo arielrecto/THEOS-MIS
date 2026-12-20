@@ -40,12 +40,36 @@ class StudentProfile extends Model
         'email',
         'user_id',
         'grades_released',
+        'lrn_verified_at',
+        'lrn_verified_by',
     ];
 
     protected $casts = [
         'modality' => 'array',
         'grades_released' => 'boolean',
+        'lrn_verified_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // A verification only covers the LRN that was checked: changing the LRN any other way cancels it.
+        static::updating(function (self $profile) {
+            if ($profile->isDirty('lrn') && !$profile->isDirty('lrn_verified_at')) {
+                $profile->lrn_verified_at = null;
+                $profile->lrn_verified_by = null;
+            }
+        });
+    }
+
+    public function getIsLrnVerifiedAttribute(): bool
+    {
+        return filled($this->lrn) && $this->lrn_verified_at !== null;
+    }
+
+    public function lrnVerifiedBy()
+    {
+        return $this->belongsTo(User::class, 'lrn_verified_by');
+    }
 
     public function user()
     {

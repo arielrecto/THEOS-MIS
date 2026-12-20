@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Announcements')" :create_url="route('admin.general-announcements.create')" />
+    <x-dashboard.page-title :title="__('Announcements')" :create_url="route('admin.general-announcements.create')" />
 
     <div class="mt-4 content-card">
         <x-tab.tab :tabs="['General Announcements', 'Classroom Announcements']" :active="request()->get('activeTab')">
@@ -149,6 +149,48 @@
                 {{-- Pagination --}}
                 <div class="mt-4">
                     {{ $announcements->links() }}
+                </div>
+            @else
+                <div class="overflow-x-auto bg-white rounded-lg shadow-sm border">
+                    <table class="table w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th>Title</th>
+                                <th>Classroom</th>
+                                <th class="hidden md:table-cell">Posted By</th>
+                                <th class="hidden md:table-cell">Date</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($classroomAnnouncements as $announcement)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="text-sm font-medium text-gray-800">{{ Str::limit($announcement->title, 60) }}</td>
+                                    <td class="text-sm">
+                                        {{ $announcement->classroom->name }}
+                                        <p class="text-xs text-gray-500">{{ $announcement->classroom->subject?->name }}</p>
+                                    </td>
+                                    <td class="hidden md:table-cell text-sm">{{ $announcement->author?->name }}</td>
+                                    <td class="hidden md:table-cell text-sm">{{ $announcement->created_at->format('M d, Y') }}</td>
+                                    <td class="text-right">
+                                        <form action="{{ route('admin.general-announcements.classroom.destroy', $announcement->id) }}" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this announcement?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline btn-error">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-6 text-center text-gray-500">No classroom announcements yet</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4">
+                    {{ $classroomAnnouncements->links() }}
                 </div>
             @endif
         </x-tab.tab>

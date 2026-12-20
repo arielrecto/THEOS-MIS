@@ -2,7 +2,7 @@
     <div class="main h-screen">
         <div class="min-h-96 flex justify-center">
             <div class="w-3/6 flex flex-col gap-2 panel mt-10">
-                <x-dashboard.page-title :title="_('Generate QR Code')" :back_url="route('teacher.classrooms.show', ['classroom' => $classroom->id])"/>
+                <x-dashboard.page-title :title="__('Generate QR Code')" :back_url="route('teacher.classrooms.show', ['classroom' => $classroom->id])"/>
                     <form action="{{route('teacher.classrooms.attendances.store')}}" method="post" class="flex flex-col gap-5">
                         @csrf
 

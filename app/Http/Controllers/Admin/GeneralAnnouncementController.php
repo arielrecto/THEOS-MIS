@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\User;
+use App\Models\Classroom;
 use App\Models\Attachment;
+use App\Models\Announcement;
 use Illuminate\Http\Request;
 use App\Actions\NotificationActions;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use App\Models\GeneralAnnouncement;
 use App\Http\Controllers\Controller;
 
@@ -22,10 +27,14 @@ class GeneralAnnouncementController extends Controller
      */
     public function index()
     {
-        $announcements = GeneralAnnouncement::latest()->paginate(10);
+        $announcements = GeneralAnnouncement::with('postedBy')->latest()->paginate(10)->withQueryString();
 
+        $classroomAnnouncements = Announcement::with(['classroom.subject', 'classroom.teacher', 'postedBy'])
+            ->latest()
+            ->paginate(10, ['*'], 'classroom_page')
+            ->withQueryString();
 
-        return view('users.admin.announcement.index', compact('announcements'));
+        return view('users.admin.announcement.index', compact('announcements', 'classroomAnnouncements'));
     }
 
     /**
@@ -33,7 +42,12 @@ class GeneralAnnouncementController extends Controller
      */
     public function create()
     {
-        return view('users.admin.announcement.create');
+        $classrooms = Classroom::where('is_archived', false)
+            ->with(['subject', 'strand', 'teacher', 'academicYear'])
+            ->orderBy('name')
+            ->get();
+
+        return view('users.admin.announcement.create', compact('classrooms'));
     }
 
     /**
@@ -44,7 +58,13 @@ class GeneralAnnouncementController extends Controller
         $request->validate([
             'title' => 'required',
             'description' => 'required',
-            'is_posted' => 'nullable',
+            // Classroom announcements have no draft state: they are visible as soon as they are saved.
+            'is_posted' => [Rule::requiredIf(fn() => $request->filled('classroom_ids'))],
+            'classroom_ids' => 'nullable|array',
+            'classroom_ids.*' => ['integer', Rule::exists('classrooms', 'id')->where(fn($query) => $query->where('is_archived', false))],
+        ], [
+            'is_posted.required' => 'Check "Is Posted" to post this announcement to the assigned classrooms.',
+            'classroom_ids.*.exists' => 'One of the assigned classrooms is no longer available.',
         ]);
 
         $imagePath = null;
@@ -54,28 +74,29 @@ class GeneralAnnouncementController extends Controller
             $imagePath = $image->storeAs('public/announcements', $image->getClientOriginalName());
         }
 
+        $image = $imagePath ? asset('storage/' . str_replace('public/', '', $imagePath)) : null;
+
+        $files = collect($request->file('attachments', []))->map(fn($file) => [
+            'file_dir' => asset('storage/' . str_replace('public/', '', $file->storeAs('public/announcements', $file->getClientOriginalName()))),
+            'file_name' => $file->getClientOriginalName(),
+            'file_type' => $file->getClientOriginalExtension(),
+            'file_size' => $file->getSize(),
+        ]);
+
+        // Assigned to classrooms: classroom announcements only, never a general one.
+        if ($request->filled('classroom_ids')) {
+            return $this->storeForClassrooms($request, $image, $files);
+        }
+
         $announcement = GeneralAnnouncement::create([
             'title' => $request->title,
             'description' => $request->description,
             'posted_by' => auth()->user()->id,
             'is_posted' => $request->is_posted == 'on' ? true : false,
-            'image' => $imagePath ? asset('storage/' . str_replace('public/', '', $imagePath)) : null,
+            'image' => $image,
         ]);
 
-        if ($request->hasFile('attachments')) {
-            $files = $request->file('attachments');
-            foreach ($files as $file) {
-                $path = $file->storeAs('public/announcements', $file->getClientOriginalName());
-                Attachment::create([
-                    'attachable_id' => $announcement->id,
-                    'attachable_type' => get_class($announcement),
-                    'file_dir' => asset(str_replace('public/', '', $path)),
-                    'file_name' => $file->getClientOriginalName(),
-                    'file_type' => $file->getClientOriginalExtension(),
-                    'file_size' => $file->getSize(),
-                ]);
-            }
-        }
+        $files->each(fn($file) => $announcement->attachments()->create($file));
 
         // Send notification if announcement is posted
         if ($announcement->is_posted) {
@@ -97,6 +118,58 @@ class GeneralAnnouncementController extends Controller
         return redirect()
             ->route('admin.general-announcements.index')
             ->with('success', 'Announcement created successfully');
+    }
+
+    /**
+     * Post one announcement to each assigned classroom and notify its students and teacher.
+     */
+    private function storeForClassrooms(Request $request, ?string $image, $files)
+    {
+        $classrooms = Classroom::with('classroomStudents')->findMany($request->classroom_ids);
+
+        DB::transaction(function () use ($request, $classrooms, $image, $files) {
+            $notified = collect();
+
+            foreach ($classrooms as $classroom) {
+                $announcement = $classroom->announcements()->create([
+                    'title' => $request->title,
+                    'description' => $request->description,
+                    'file_dir' => $image,
+                    'posted_by' => auth()->id(),
+                ]);
+
+                $files->each(fn($file) => $announcement->attachments()->create($file));
+
+                // Someone in several assigned classrooms is notified once.
+                foreach ([
+                    'student.announcements.show' => ['id', $classroom->classroomStudents->pluck('student_id')],
+                    'teacher.announcements.show' => ['announcement', collect([$classroom->teacher_id])],
+                ] as $route => [$parameter, $userIds]) {
+                    $userIds = $userIds->diff($notified);
+                    $notified = $notified->merge($userIds);
+
+                    $this->notificationActions->notifyUsers(User::findMany($userIds), [
+                        'header' => 'New Classroom Announcement',
+                        'message' => "New announcement: {$announcement->title}",
+                        'type' => 'announcement',
+                        'url' => route($route, [$parameter => $announcement->id, 'type' => 'classroom']),
+                    ], $announcement);
+                }
+            }
+        });
+
+        return redirect()
+            ->route('admin.general-announcements.index', ['activeTab' => 1])
+            ->with('success', 'Announcement posted to ' . $classrooms->count() . ' ' . str('classroom')->plural($classrooms->count()) . '.');
+    }
+
+    public function destroyClassroom(Announcement $announcement)
+    {
+        $announcement->delete();
+
+        return redirect()
+            ->route('admin.general-announcements.index', ['activeTab' => 1])
+            ->with('success', 'Classroom announcement deleted.');
     }
 
     /**

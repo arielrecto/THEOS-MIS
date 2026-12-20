@@ -1,6 +1,6 @@
 <x-dashboard.student.base>
     <div class="w-full">
-        <x-dashboard.page-title :title="_('Announcement Details')" :back_url="route('student.announcements.index')" />
+        <x-dashboard.page-title :title="__('Announcement Details')" :back_url="route('student.announcements.index')" />
         <x-notification-message />
 
         <div class="overflow-hidden bg-white rounded-lg shadow-lg">
@@ -15,7 +15,7 @@
                                         <img src="{{ $announcement->postedBy->profile->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($announcement->postedBy->name) }}"
                                              alt="Profile">
                                     @else
-                                        <img src="{{ $announcement->classroom->teacher->profile->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($announcement->classroom->teacher->name) }}"
+                                        <img src="{{ $announcement->author->avatar_url }}"
                                              alt="Profile">
                                     @endif
                                 </div>
@@ -25,7 +25,7 @@
                                     @if($announcement instanceof \App\Models\GeneralAnnouncement)
                                         {{ $announcement->postedBy->name }}
                                     @else
-                                        {{ $announcement->classroom->teacher->name }}
+                                        {{ $announcement->author->name }}
                                         <span class="text-sm text-gray-500">
                                             {{ $announcement->classroom->subject->name }} Class
                                         </span>
@@ -50,7 +50,7 @@
                     <p>{{ $announcement->description }}</p>
                 </div>
 
-                @if($announcement instanceof \App\Models\GeneralAnnouncement)
+
                     @if($announcement->attachments->count() > 0)
                         <div class="mt-6 space-y-4">
                             <h4 class="font-medium text-gray-900">Attachments</h4>
@@ -64,7 +64,7 @@
                                             </div>
                                             <div class="min-w-0">
                                                 <p class="text-sm font-medium text-gray-900 truncate">
-                                                    {{ $attachment->name }}
+                                                    {{ $attachment->file_name }}
                                                 </p>
                                                 <p class="text-xs text-gray-500" x-data="formFileSize">
                                                     <span x-text="format({{ $attachment->file_size }})"></span>
@@ -81,7 +81,6 @@
                             </div>
                         </div>
                     @endif
-                @else
                     @if($announcement->file_dir)
                         <div class="mt-6">
                             <h4 class="mb-4 font-medium text-gray-900">Attachment</h4>
@@ -104,7 +103,6 @@
                             </div>
                         </div>
                     @endif
-                @endif
             </div>
         </div>
 

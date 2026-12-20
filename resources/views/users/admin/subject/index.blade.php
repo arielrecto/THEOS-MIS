@@ -1,5 +1,5 @@
 <x-dashboard.admin.base>
-    <x-dashboard.page-title :title="_('Subjects')" :create_url="route('admin.subjects.create')" />
+    <x-dashboard.page-title :title="__('Subjects')" :create_url="route('admin.subjects.create')" />
     <div class="container max-w-7xl p-4 sm:p-6 mx-auto">
         <div class="panel flex flex-col gap-4 min-h-96">
             <!-- Desktop Table -->

@@ -1,5 +1,5 @@
 <x-dashboard.admin.base>
-    <x-dashboard.page-title  :title="_('Academic Year')" :create_url="route('admin.academic-year.create')"/>
+    <x-dashboard.page-title  :title="__('Academic Year')" :create_url="route('admin.academic-year.create')"/>
 
     <div class="flex flex-col gap-4 panel min-h-96">
         {{-- Desktop / Tablet: Table --}}

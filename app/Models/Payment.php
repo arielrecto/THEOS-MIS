@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,12 @@ class Payment extends Model
         'payment_method',
         'attachment',
         'note',
+        'payment_type',
+        'enrollment_form_id',
+    ];
+
+    protected $casts = [
+        'payment_type' => PaymentType::class,
     ];
 
 
@@ -44,6 +51,11 @@ class Payment extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function enrollmentForm()
+    {
+        return $this->belongsTo(EnrollmentForm::class);
     }
 
     public function paymentAccount()

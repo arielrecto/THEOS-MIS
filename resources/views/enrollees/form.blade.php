@@ -62,9 +62,7 @@
                                 <label class="label">
                                     <span class="font-medium label-text">Learner's Reference Number (LRN)</span>
                                 </label>
-                                <input type="text" name="lrn" value="{{ old('lrn') }}"
-                                    class="input input-bordered @error('lrn') input-error @enderror"
-                                    placeholder="Enter LRN if available">
+                                <input type="text" class="input input-bordered" placeholder="The registrar will provide your LRN" disabled>
                             </div>
                         </div>
 
@@ -467,7 +465,7 @@
                             </div>
 
                             <!-- Document Upload Section -->
-                            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                            <div>
                                 <!-- Required Documents -->
                                 <div class="space-y-4">
                                     <h4 class="font-medium text-gray-700">Required Documents</h4>
@@ -487,23 +485,6 @@
                                             @enderror
                                         </div>
                                     @endforeach
-                                </div>
-
-                                <!-- Additional Documents -->
-                                <div class="space-y-4">
-                                    <h4 class="font-medium text-gray-700">Additional Documents</h4>
-                                    <div class="form-control">
-                                        <label class="label">
-                                            <span class="font-medium label-text">Additional Files</span>
-                                        </label>
-                                        <input type="file" name="attachments[additional][]"
-                                            accept=".pdf,.jpg,.jpeg,.png"
-                                            class="w-full file-input file-input-bordered" multiple>
-                                        <label class="label">
-                                            <span class="text-gray-500 label-text-alt">You can select multiple
-                                                files</span>
-                                        </label>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -544,35 +525,4 @@
             </div>
         </div>
     </div>
-
-    <!-- Add this script at the bottom of your form -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const additionalDocs = document.querySelector('input[name="additional_docs[]"]');
-            const previewContainer = document.getElementById('filePreviewContainer');
-            const fileList = document.getElementById('fileList');
-
-            if (additionalDocs) {
-                additionalDocs.addEventListener('change', function() {
-                    fileList.innerHTML = '';
-
-                    if (this.files.length > 0) {
-                        previewContainer.classList.remove('hidden');
-                        Array.from(this.files).forEach(file => {
-                            const li = document.createElement('li');
-                            li.className = 'flex items-center gap-2';
-                            li.innerHTML = `
-                                <i class="fi fi-rr-document text-accent"></i>
-                                <span>${file.name}</span>
-                                <span class="text-xs text-gray-500">(${(file.size / (1024 * 1024)).toFixed(2)} MB)</span>
-                            `;
-                            fileList.appendChild(li);
-                        });
-                    } else {
-                        previewContainer.classList.add('hidden');
-                    }
-                });
-            }
-        });
-    </script>
 </x-landing-page.base>

@@ -78,7 +78,6 @@ class EnrollmentController extends Controller
             'grade_level' => 'required|string',
             'balik_aral' => 'required|in:yes,no',
             'type' => 'required|in:new,old',
-            'lrn' => 'nullable',
 
             // Student Information
             'last_name' => ['required', 'string', 'max:255', 'not_regex:/^n\/?a$/i'],
@@ -137,7 +136,6 @@ class EnrollmentController extends Controller
             'attachments.birth_certificate' => 'required|file|mimes:pdf|max:5120',
             'attachments.form_138' => 'required|file|mimes:pdf|max:5120',
             'attachments.good_moral' => 'required|file|mimes:pdf|max:5120',
-            'attachments.additional.*' => 'nullable|file|mimes:pdf|max:5120',
         ], [
             // Custom error messages for N/A validation
             '*.not_regex' => 'The :attribute field cannot contain "N/A". Please provide valid information.',
@@ -167,14 +165,9 @@ class EnrollmentController extends Controller
         $enrollment = EnrollmentForm::create([...$validated, 'status' => 'pending', 'type' => $request->type, 'user_id' => $user->id]);
 
         if ($request->hasFile('attachments')) {
-            foreach ($request->file('attachments') as $type => $files) {
-                if (is_array($files)) {
-                    foreach ($files as $file) {
-                        $this->createAttachment($file, $enrollment, $type);
-                    }
-                } else {
-                    $this->createAttachment($files, $enrollment, $type);
-                }
+            // Only the validated documents are stored; anything else sent with the form is ignored.
+            foreach ($validated['attachments'] as $type => $file) {
+                $this->createAttachment($file, $enrollment, $type);
             }
         }
 
@@ -209,6 +202,7 @@ class EnrollmentController extends Controller
             'file_size' => $file->getSize(),
             'attachable_id' => $enrollment->id,
             'attachable_type' => EnrollmentForm::class,
+            'document_type' => $type,
         ]);
     }
 

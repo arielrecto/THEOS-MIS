@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Edit Announcement')" />
+    <x-dashboard.page-title :title="__('Edit Announcement')" />
 
     <form action="{{ route('admin.general-announcements.update', $announcement->id) }}" enctype="multipart/form-data" method="POST">
         @csrf

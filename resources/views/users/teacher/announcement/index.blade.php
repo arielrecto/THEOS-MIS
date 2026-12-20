@@ -1,7 +1,7 @@
 <x-dashboard.teacher.base>
     <div class="p-6 bg-white rounded-lg shadow-lg">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-            <x-dashboard.page-title :title="_('Announcements')" />
+            <x-dashboard.page-title :title="__('Announcements')" />
             <div class="flex gap-2 items-center">
                 @if (request()->query('type') === 'classroom')
                     @if (request()->has('classroom'))

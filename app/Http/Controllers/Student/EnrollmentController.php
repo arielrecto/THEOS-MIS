@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\EnrollmentStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Enrollment;
 use App\Models\EnrollmentForm;
+use App\Models\Payment;
 use App\Models\PaymentAccount;
-use App\Models\Strand;
+use App\Support\FeePlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -62,7 +66,6 @@ class EnrollmentController extends Controller
         $validated = $request->validate([
             'school_year' => 'required|string',
             'grade_level' => 'required|string',
-            'lrn' => 'required|string',
             'balik_aral' => 'nullable|boolean',
             'last_name' => 'required|string|max:255',
             'first_name' => 'required|string|max:255',
@@ -91,9 +94,20 @@ class EnrollmentController extends Controller
             'documents.id_picture' => 'required|file|mimes:jpg,jpeg,png|max:5120',
         ]);
 
+        // The form belongs to the enrollment period that is open now.
+        $period = Enrollment::where('status', EnrollmentStatus::ONGOING->value)->latest()->first();
+
+        if (!$period) {
+            return back()->withInput()->with('error', 'Enrollment is not open right now. Please contact the registrar.');
+        }
+
         // Create enrollment
         $enrollment = EnrollmentForm::create([
             ...$validated,
+            'enrollment_id' => $period->id,
+            'academic_year_id' => $period->academic_year_id,
+            // The registrar owns the LRN, so it comes from the student record and not from the form.
+            'lrn' => auth()->user()->studentProfile?->lrn,
             'user_id' => auth()->id(),
             'status' => 'pending',
             'type' => 'new',
@@ -110,7 +124,7 @@ class EnrollmentController extends Controller
                         'file_name' => $file->getClientOriginalName(),
                         'file_type' => $file->getClientMimeType(),
                         'file_size' => $file->getSize(),
-                        'type' => $key, // form_138, birth_certificate, etc.
+                        'document_type' => $key, // form_138, birth_certificate, etc.
                     ]);
                 }
             }
@@ -127,17 +141,19 @@ class EnrollmentController extends Controller
             ->where('user_id', auth()->id())
             ->findOrFail($id);
 
-        // Find strand based on grade_level
-        $strand = Strand::with(['tuitionFees.bracket'])
-            ->where('name', $enrollment->grade_level)
-            ->orWhere('acronym', $enrollment->grade_level)
-            ->first();
+        $feePlan = FeePlan::forGradeLevel($enrollment->grade_level);
+
+        $payments = Payment::summaryFor(auth()->id());
+        $totalPaid = $payments[PaymentStatus::APPROVED->value]['total'];
+        $totalPending = $payments[PaymentStatus::PENDING->value]['total'];
 
         $paymentAccounts = PaymentAccount::get();
 
         return view('users.student.enrollment.show', compact(
             'enrollment',
-            'strand',
+            'feePlan',
+            'totalPaid',
+            'totalPending',
             'paymentAccounts'
         ));
     }

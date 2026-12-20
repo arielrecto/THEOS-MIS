@@ -5,7 +5,7 @@
     <!-- Student Profile Header -->
     <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            <div class="md:col-span-1 flex justify-center md:justify-start">
+            <div class="md:col-span-2 flex justify-center md:justify-start">
                 <div class="avatar">
                     <div class="w-24 h-24 rounded-full ring-2 ring-accent ring-offset-2 overflow-hidden">
                         @if($student->profilePicture)
@@ -21,9 +21,22 @@
                 </div>
             </div>
 
-            <div class="md:col-span-5 flex flex-col justify-center">
+            <div class="md:col-span-4 flex flex-col justify-center min-w-0">
                 <h2 class="text-2xl font-bold truncate">{{ $student->name }}</h2>
-                <p class="text-gray-600 mt-1 text-xs truncate">LRN: {{ $student?->studentProfile?->lrn ?? 'N/A' }}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <p class="text-gray-600 text-xs">LRN: {{ $student->studentProfile?->lrn ?? 'N/A' }}</p>
+                    @if ($student->studentProfile)
+                        @if ($student->studentProfile->is_lrn_verified)
+                            <span class="badge badge-success badge-sm h-auto py-0.5">Verified from DepEd LIS</span>
+                        @else
+                            <span class="badge badge-warning badge-sm h-auto py-0.5">Pending - For LIS Verification</span>
+                        @endif
+                        <button type="button" class="btn btn-xs btn-outline btn-accent"
+                            onclick="document.getElementById('verify_lrn_modal').showModal()">
+                            <i class="fi fi-rr-edit"></i> Edit LRN
+                        </button>
+                    @endif
+                </div>
 
                 <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
                     <p class="text-xs text-gray-500">
@@ -110,6 +123,52 @@
                 </div>
             </div>
 
+            <!-- Submitted Requirements Card -->
+            <div class="bg-white rounded-lg shadow-lg p-4 lg:p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4">Submitted Requirements</h3>
+
+                <ul class="divide-y">
+                    @foreach ($requirements as $requirement)
+                        @php $file = $requirement['file']; @endphp
+                        <li class="py-3" x-data="{ viewed: false }">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-sm font-medium text-gray-800">{{ $requirement['document']->label() }}</p>
+                                @if (!$file)
+                                    <span class="badge badge-error badge-sm">Missing</span>
+                                @elseif ($file->verified_at)
+                                    <span class="badge badge-success badge-sm">Verified</span>
+                                @else
+                                    <span class="badge badge-warning badge-sm">Pending</span>
+                                @endif
+                            </div>
+
+                            @if ($file)
+                                <div class="flex items-center justify-between gap-2 mt-2">
+                                    <a href="{{ \App\Support\PublicFile::url($file->file_dir) }}" target="_blank" @click="viewed = true"
+                                        class="text-sm text-accent underline">View</a>
+
+                                    @unless ($file->verified_at)
+                                        <form method="POST" action="{{ route('registrar.students.requirements.verify', [$student->id, $file->id]) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-xs btn-success" :disabled="!viewed"
+                                                :title="viewed ? '' : 'View the file first'">Verified</button>
+                                        </form>
+                                    @endunless
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+
+                    @foreach ($otherFiles as $file)
+                        <li class="py-3 flex items-center justify-between gap-2">
+                            <p class="text-sm text-gray-600 truncate">{{ $file->file_name }}</p>
+                            <a href="{{ \App\Support\PublicFile::url($file->file_dir) }}" target="_blank" class="text-sm text-accent underline">View</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
             <!-- Payment Summary Card -->
             <div class="bg-white rounded-lg shadow-lg p-4 lg:p-6">
                 <h3 class="text-lg font-bold mb-4">Payment Summary</h3>
@@ -131,6 +190,14 @@
                 </div>
 
                 <div class="mt-4 pt-4 border-t">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Total Fees:</span>
+                        <span class="font-bold">₱{{ number_format($paymentStats['total_fees'], 2) }}</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 mb-2">
+                        <span class="text-sm text-gray-600">Remaining Balance:</span>
+                        <span class="font-bold">₱{{ number_format($paymentStats['balance'], 2) }}</span>
+                    </div>
                     <div class="flex items-center justify-between">
                         <span class="text-sm text-gray-600">Total Payments:</span>
                         <span class="font-bold">{{ $paymentStats['total_count'] }}</span>
@@ -378,7 +445,7 @@
                                 @forelse($payments as $payment)
                                     <tr>
                                         <td>{{ $payment->created_at->format('M d, Y') }}</td>
-                                        <td>{{ $payment->paymentAccount?->name ?? 'N/A' }}</td>
+                                        <td>{{ $payment->payment_type?->label() ?? $payment->paymentAccount?->name ?? 'N/A' }}</td>
                                         <td>
                                             <span class="badge badge-sm badge-ghost">
                                                 {{ $payment->payment_method ?? 'N/A' }}
@@ -420,7 +487,7 @@
                             <div class="bg-base-100 rounded-lg border p-4">
                                 <div class="flex justify-between items-start mb-2">
                                     <div>
-                                        <p class="font-medium text-sm">{{ $payment->paymentAccount?->name ?? 'N/A' }}</p>
+                                        <p class="font-medium text-sm">{{ $payment->payment_type?->label() ?? $payment->paymentAccount?->name ?? 'N/A' }}</p>
                                         <p class="text-xs text-gray-500">{{ $payment->created_at->format('M d, Y') }}</p>
                                     </div>
                                     @if($payment->status === 'approved')
@@ -458,7 +525,64 @@
         </div>
     </div>
 
+    @if ($student->studentProfile)
+        @php
+            $lrnProfile = $student->studentProfile;
+            $birthCertificate = $requirements->firstWhere('document', \App\Enums\RequirementDocument::BIRTH_CERTIFICATE)['file'];
+        @endphp
+        <dialog id="verify_lrn_modal" class="modal">
+            <div class="modal-box max-w-lg">
+                <h3 class="mb-4 text-lg font-bold">Verify LRN</h3>
+
+                <ol class="mb-4 ml-5 space-y-1 text-sm list-decimal text-gray-700">
+                    <li>Check in DepEd LIS: search by name and birthdate.</li>
+                    <li>Compare the name, birthdate, and sex with the Birth Certificate.</li>
+                    <li>If they match, confirm the LRN. If they do not match, do not save.</li>
+                </ol>
+
+                <dl class="grid grid-cols-3 gap-2 p-4 mb-4 text-sm rounded-lg bg-base-200">
+                    <dt class="text-gray-500">Name</dt>
+                    <dd class="col-span-2 font-medium">{{ collect([$lrnProfile->first_name, $lrnProfile->middle_name, $lrnProfile->last_name, $lrnProfile->extension_name])->filter()->join(' ') }}</dd>
+                    <dt class="text-gray-500">Birthdate</dt>
+                    <dd class="col-span-2 font-medium">{{ $lrnProfile->birthdate ? \Carbon\Carbon::parse($lrnProfile->birthdate)->format('F j, Y') : 'Not recorded' }}</dd>
+                    <dt class="text-gray-500">Sex</dt>
+                    <dd class="col-span-2 font-medium">Not recorded in Theos. Check the Birth Certificate.</dd>
+                    <dt class="text-gray-500">Birth Certificate</dt>
+                    <dd class="col-span-2 font-medium">
+                        @if ($birthCertificate)
+                            <a href="{{ \App\Support\PublicFile::url($birthCertificate->file_dir) }}" target="_blank" class="underline text-accent">View</a>
+                        @else
+                            Missing
+                        @endif
+                    </dd>
+                </dl>
+
+                <form method="POST" action="{{ route('registrar.students.verify-lrn', $student->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <div class="form-control">
+                        <label class="label" for="verify_lrn_input"><span class="label-text font-medium">12-digit LRN</span></label>
+                        <input type="text" name="lrn" id="verify_lrn_input" value="{{ old('lrn', $lrnProfile->lrn) }}"
+                            inputmode="numeric" maxlength="12" pattern="[0-9]{12}" title="Enter exactly 12 digits" required
+                            class="input input-bordered @error('lrn') input-error @enderror">
+                        @error('lrn')
+                            <p class="mt-1 text-sm text-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="modal-action">
+                        <button type="button" class="btn btn-ghost" onclick="document.getElementById('verify_lrn_modal').close()">Cancel</button>
+                        <button type="submit" class="btn btn-accent">Confirm &amp; Mark Verified</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+    @endif
+
     @push('scripts')
+    @error('lrn')
+        <script>document.getElementById('verify_lrn_modal').showModal();</script>
+    @enderror
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -133,10 +133,11 @@
                         </div>
 
                         <div class="form-control">
-                            <label class="label py-0"><span class="label-text text-xs">Sort by Name</span></label>
+                            <label class="label py-0"><span class="label-text text-xs">Sort By</span></label>
                             <select name="sort" class="select select-bordered select-sm text-xs">
-                                <option value="asc" @selected(request('sort', 'asc') === 'asc')>A → Z</option>
-                                <option value="desc" @selected(request('sort') === 'desc')>Z → A</option>
+                                <option value="newest" @selected($sort === 'newest')>Newest first</option>
+                                <option value="asc" @selected($sort === 'asc')>Name A → Z</option>
+                                <option value="desc" @selected($sort === 'desc')>Name Z → A</option>
                             </select>
                         </div>
 
@@ -144,8 +145,8 @@
                             <button type="submit" class="btn btn-accent btn-sm">
                                 <i class="fi fi-rr-filter"></i> Filter
                             </button>
-                            @if(request('grade_level') || request('sort'))
-                                <a href="{{ route('registrar.enrollments.show', $enrollment->id) }}"
+                            @if(request('grade_level') || $sort !== 'newest')
+                                <a href="{{ route('registrar.enrollments.show', ['enrollment' => $enrollment->id, 'tab' => 'enrollees']) }}"
                                    class="btn btn-ghost btn-sm">Clear</a>
                             @endif
                         </div>
@@ -177,7 +178,7 @@
                                             <td>
                                                 <span
                                                     class="px-2 py-1 rounded text-white text-sm
-                                                    {{ $enrollee->status === 'enrolled' ? 'bg-green-500' : 'bg-gray-400' }}">
+                                                    {{ strtolower($enrollee->status) === 'enrolled' ? 'bg-green-500' : 'bg-gray-400' }}">
                                                     {{ ucfirst($enrollee->status) }}
                                                 </span>
                                             </td>

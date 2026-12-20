@@ -60,9 +60,9 @@
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="label"><span class="label-text">LRN <span class="text-error">*</span></span></label>
-                                    <input type="text" name="lrn" class="input input-bordered"
-                                           value="{{ old('lrn', $previousEnrollment->lrn ?? '') }}" required>
+                                    <label class="label"><span class="label-text">LRN</span></label>
+                                    <input type="text" class="input input-bordered" value="{{ auth()->user()->studentProfile?->lrn }}"
+                                           placeholder="The registrar will provide your LRN" disabled>
                                 </div>
 
                                 <div class="form-control">

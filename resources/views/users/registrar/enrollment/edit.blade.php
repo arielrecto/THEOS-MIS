@@ -1,6 +1,6 @@
 <x-dashboard.registrar.base>
     <x-dashboard.page-title
-        :title="_('Edit Enrollment')"
+        :title="__('Edit Enrollment')"
         :back_url="route('registrar.enrollments.index')"
     />
 

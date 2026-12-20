@@ -45,12 +45,42 @@
                     'borderColor'     => '#00a89f',
                     'textColor'       => '#ffffff',
                 ])->values()->toJson();
+
+                // Open on the month of the task that is running or next, otherwise the most recent one.
+                $today = now()->toDateString();
+                $tasksByDate = $classroom->tasks->sortBy('start_date')->values();
+                $focusTask = $tasksByDate->first(fn($task) => $task->end_date >= $today) ?? $tasksByDate->last();
+                $initialDate = match (true) {
+                    $focusTask?->start_date > $today => $focusTask->start_date,
+                    $focusTask && $focusTask->end_date < $today => $focusTask->end_date,
+                    default => $today,
+                };
             @endphp
             <div class="p-4 hidden md:block bg-gray-50 rounded-lg shadow min-h-72"
                  x-data="calendarInit"
+                 data-initial-date="{{ $initialDate }}"
                  data-events="{{ $calendarEvents }}">
                 <h2 class="text-lg font-semibold text-accent mb-3">Calendar</h2>
                 <div x-ref="calendar"></div>
+            </div>
+
+            <div class="p-4 bg-gray-50 rounded-lg shadow">
+                <h2 class="text-lg font-semibold text-accent mb-3">Task Dates</h2>
+                <ul class="divide-y">
+                    @forelse ($tasksByDate as $task)
+                        <li>
+                            <a href="{{ route('teacher.tasks.show', ['task' => $task->id]) }}"
+                                class="flex flex-col sm:flex-row sm:justify-between gap-1 py-2 hover:text-accent">
+                                <span class="font-medium">{{ $task->name }}</span>
+                                <span class="text-sm text-gray-600">
+                                    {{ \Carbon\Carbon::parse($task->start_date)->format('M d, Y') }} – {{ \Carbon\Carbon::parse($task->end_date)->format('M d, Y') }}
+                                </span>
+                            </a>
+                        </li>
+                    @empty
+                        <li class="py-2 text-sm text-gray-500">No tasks yet</li>
+                    @endforelse
+                </ul>
             </div>
         @endif
 

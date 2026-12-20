@@ -1,4 +1,10 @@
 <x-dashboard.student.base>
+    <x-notification-message />
+    @if ($errors->any())
+        <div role="alert" class="alert alert-error">
+            <span>{{ $errors->first() }}</span>
+        </div>
+    @endif
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <div class="mb-6">
@@ -16,9 +22,9 @@
                             Enrollment Form Details
                         </h2>
                         <span
-                            class="badge {{ $enrollment->status === 'pending'
+                            class="badge {{ strtolower($enrollment->status) === 'pending'
                                 ? 'badge-warning'
-                                : ($enrollment->status === 'enrolled'
+                                : (strtolower($enrollment->status) === 'enrolled'
                                     ? 'badge-success'
                                     : 'badge-error') }}">
                             {{ ucfirst($enrollment->status) }}
@@ -92,285 +98,134 @@
             </div>
 
             <!-- Tuition Fees Section -->
-            @if ($strand && $strand->tuitionFees->count() > 0)
+            @if ($feePlan->hasFees())
                 @php
-                    $fullPaymentFees = $strand->tuitionFees->where('payment_agreement', 'full');
-                    $installmentFees = $strand->tuitionFees->where('payment_agreement', 'installment');
+                    $full = \App\Enums\PaymentType::FULL;
+                    $installment = \App\Enums\PaymentType::INSTALLMENT;
+                    $covered = $totalPaid + $totalPending;
+                    $balance = $feePlan->balance($covered);
+                    $nextDue = $feePlan->nextDue($covered);
+                    $peso = fn($amount) => '₱' . number_format($amount, 2);
                 @endphp
 
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-xl font-semibold text-gray-800">
-                                Tuition Fees for {{ $strand->name }}
-                            </h2>
-                            <span class="badge badge-accent">
-                                {{ $strand->tuitionFees->count() }} fees
-                            </span>
+                    <div class="p-4 sm:p-6">
+                        <h2 class="mb-6 text-xl font-semibold text-gray-800">
+                            Tuition Fees for {{ $enrollment->grade_level }}
+                        </h2>
+
+                        <!-- What the total is made of -->
+                        <div class="overflow-x-auto">
+                            <table class="table">
+                                <thead>
+                                    <tr class="bg-base-200">
+                                        <th>Fee</th>
+                                        <th class="text-right">Amount</th>
+                                        <th class="text-right">Whole Year</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($feePlan->fees as $fee)
+                                        <tr>
+                                            <td class="font-medium">{{ $fee->name }}</td>
+                                            <td class="text-right">{{ $fee->amount_label }}</td>
+                                            <td class="text-right font-semibold">{{ $peso($fee->amount) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="text-base bg-accent/10">
+                                        <td colspan="2" class="font-bold text-gray-800">Grand Total</td>
+                                        <td class="text-right text-xl font-bold text-accent">{{ $peso($feePlan->total()) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </div>
 
-                        <!-- Full Payment Section -->
-                        @if ($fullPaymentFees->count() > 0)
-                            <div class="mb-8">
-                                <div class="flex items-center gap-2 mb-4">
-                                    <h3 class="text-lg font-semibold text-green-700">
-                                        <i class="fi fi-rr-money-bill-wave"></i>
-                                        Full Payment Fees
-                                    </h3>
-                                    <span class="badge badge-success badge-sm">{{ $fullPaymentFees->count() }}
-                                        fees</span>
-                                </div>
-
-                                <!-- Desktop Table -->
-                                <div class="hidden md:block overflow-x-auto">
-                                    <table class="table">
-                                        <thead>
-                                            <tr class="bg-green-50">
-                                                <th>Fee Name</th>
-                                                <th>Type</th>
-                                                <th>Amount</th>
-                                                <th>Payment Details</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($fullPaymentFees as $fee)
-                                                <tr class="hover:bg-gray-50">
-                                                    <td class="font-medium">{{ $fee->name }}</td>
-                                                    <td>
-                                                        <span
-                                                            class="badge badge-sm badge-outline">{{ $fee->type }}</span>
-                                                    </td>
-                                                    <td class="font-semibold text-success">
-                                                        ₱{{ number_format($fee->amount, 2) }}
-                                                    </td>
-                                                    <td>
-                                                        <div class="flex flex-wrap gap-1">
-                                                            @if ($fee->is_monthly)
-                                                                <span class="badge badge-info badge-xs">Monthly</span>
-                                                            @endif
-                                                            @if ($fee->is_onetime_fee)
-                                                                <span
-                                                                    class="badge badge-warning badge-xs">One-time</span>
-                                                            @endif
-                                                            <span class="badge badge-success badge-xs">Full
-                                                                Payment</span>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                        <tfoot>
-                                            <tr class="font-bold bg-green-50">
-                                                <td colspan="2" class="text-right">Full Payment Total:</td>
-                                                <td class="text-success text-lg">
-                                                    ₱{{ number_format($fullPaymentFees->sum('amount'), 2) }}
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-
-                                <!-- Mobile Cards -->
-                                <div class="md:hidden space-y-3">
-                                    @foreach ($fullPaymentFees as $fee)
-                                        <div class="bg-green-50 rounded-lg p-4 border border-green-200">
-                                            <div class="flex items-start justify-between mb-3">
-                                                <div class="flex-1 min-w-0">
-                                                    <h4 class="font-semibold text-sm truncate">{{ $fee->name }}</h4>
-                                                    <span
-                                                        class="badge badge-xs badge-outline mt-1">{{ $fee->type }}</span>
-                                                </div>
-                                                <span class="font-bold text-success text-lg ml-2">
-                                                    ₱{{ number_format($fee->amount, 2) }}
-                                                </span>
-                                            </div>
-
-                                            <div class="flex flex-wrap gap-1">
-                                                @if ($fee->is_monthly)
-                                                    <span class="badge badge-info badge-xs">Monthly</span>
-                                                @endif
-                                                @if ($fee->is_onetime_fee)
-                                                    <span class="badge badge-warning badge-xs">One-time</span>
-                                                @endif
-                                                <span class="badge badge-success badge-xs">Full Payment</span>
-                                            </div>
-                                        </div>
-                                    @endforeach
-
-                                    <!-- Mobile Total -->
-                                    <div class="bg-green-100 rounded-lg p-4 border-2 border-green-300">
-                                        <div class="flex items-center justify-between">
-                                            <span class="font-bold text-green-800">Full Payment Total:</span>
-                                            <span class="font-bold text-success text-2xl">
-                                                ₱{{ number_format($fullPaymentFees->sum('amount'), 2) }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <!-- Two ways to pay the same total -->
+                        <h3 class="mt-8 mb-1 text-lg font-semibold text-gray-800">
+                            {{ $feePlan->offersInstallment() ? 'Two Ways to Pay' : 'How to Pay' }}
+                        </h3>
+                        @if ($feePlan->offersInstallment())
+                            <p class="mb-4 text-sm text-gray-600">Choose one. The total is the same either way.</p>
                         @endif
 
-                        <!-- Installment Section -->
-                        @if ($installmentFees->count() > 0)
-                            <div class="mb-8">
-                                <div class="flex items-center gap-2 mb-4">
-                                    <h3 class="text-lg font-semibold text-blue-700">
-                                        <i class="fi fi-rr-calendar"></i>
-                                        Installment Fees
-                                    </h3>
-                                    <span class="badge badge-primary badge-sm">{{ $installmentFees->count() }}
-                                        fees</span>
-                                </div>
-
-                                <!-- Desktop Table -->
-                                <div class="hidden md:block overflow-x-auto">
-                                    <table class="table">
-                                        <thead>
-                                            <tr class="bg-blue-50">
-                                                <th>Fee Name</th>
-                                                <th>Type</th>
-                                                <th>Amount</th>
-                                                <th>Payment Details</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($installmentFees as $fee)
-                                                <tr class="hover:bg-gray-50">
-                                                    <td class="font-medium">{{ $fee->name }}</td>
-                                                    <td>
-                                                        <span
-                                                            class="badge badge-sm badge-outline">{{ $fee->type }}</span>
-                                                    </td>
-                                                    <td class="font-semibold text-primary">
-                                                        ₱{{ number_format($fee->amount, 2) }}
-                                                    </td>
-                                                    <td>
-                                                        <div class="flex flex-wrap gap-1">
-                                                            @if ($fee->is_monthly)
-                                                                <span class="badge badge-info badge-xs">Monthly</span>
-                                                            @endif
-                                                            @if ($fee->is_onetime_fee)
-                                                                <span
-                                                                    class="badge badge-warning badge-xs">One-time</span>
-                                                            @endif
-                                                            <span
-                                                                class="badge badge-primary badge-xs">Installment</span>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                        <tfoot>
-                                            <tr class="font-bold bg-blue-50">
-                                                <td colspan="2" class="text-right">Installment Total:</td>
-                                                <td class="text-primary text-lg">
-                                                    ₱{{ number_format($installmentFees->sum('amount'), 2) }}
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-
-                                <!-- Mobile Cards -->
-                                <div class="md:hidden space-y-3">
-                                    @foreach ($installmentFees as $fee)
-                                        <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                                            <div class="flex items-start justify-between mb-3">
-                                                <div class="flex-1 min-w-0">
-                                                    <h4 class="font-semibold text-sm truncate">{{ $fee->name }}
-                                                    </h4>
-                                                    <span
-                                                        class="badge badge-xs badge-outline mt-1">{{ $fee->type }}</span>
-                                                </div>
-                                                <span class="font-bold text-primary text-lg ml-2">
-                                                    ₱{{ number_format($fee->amount, 2) }}
-                                                </span>
-                                            </div>
-
-                                            <div class="flex flex-wrap gap-1">
-                                                @if ($fee->is_monthly)
-                                                    <span class="badge badge-info badge-xs">Monthly</span>
-                                                @endif
-                                                @if ($fee->is_onetime_fee)
-                                                    <span class="badge badge-warning badge-xs">One-time</span>
-                                                @endif
-                                                <span class="badge badge-primary badge-xs">Installment</span>
-                                            </div>
-                                        </div>
-                                    @endforeach
-
-                                    <!-- Mobile Total -->
-                                    <div class="bg-blue-100 rounded-lg p-4 border-2 border-blue-300">
-                                        <div class="flex items-center justify-between">
-                                            <span class="font-bold text-blue-800">Installment Total:</span>
-                                            <span class="font-bold text-primary text-2xl">
-                                                ₱{{ number_format($installmentFees->sum('amount'), 2) }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-
-                        <!-- Grand Total -->
-                        <div
-                            class="mt-6 p-6 bg-gradient-to-r from-accent/10 to-accent/5 rounded-lg border-2 border-accent">
-                            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                                <div>
-                                    <h3 class="text-lg font-bold text-gray-800">Grand Total</h3>
-                                    <p class="text-sm text-gray-600">All fees combined</p>
-                                </div>
-                                <div class="text-center sm:text-right">
-                                    <p class="text-3xl font-bold text-accent">
-                                        ₱{{ number_format($strand->tuitionFees->sum('amount'), 2) }}
-                                    </p>
-                                    <div class="text-sm text-gray-600 mt-1">
-                                        @if ($fullPaymentFees->count() > 0)
-                                            <span class="text-success font-medium">
-                                                ₱{{ number_format($fullPaymentFees->sum('amount'), 2) }}
-                                            </span>
-                                        @endif
-                                        @if ($fullPaymentFees->count() > 0 && $installmentFees->count() > 0)
-                                            <span class="mx-1">+</span>
-                                        @endif
-                                        @if ($installmentFees->count() > 0)
-                                            <span class="text-primary font-medium">
-                                                ₱{{ number_format($installmentFees->sum('amount'), 2) }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Payment Agreement Info -->
-                        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Full Payment Info -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="p-4 bg-green-50 rounded-lg border border-green-200">
-                                <h4 class="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                                    <i class="fi fi-rr-money-bill-wave"></i>
-                                    Full Payment
+                                <h4 class="font-semibold text-green-900 flex items-center gap-2">
+                                    <i class="fi fi-rr-money-bill-wave"></i> {{ $full->label() }}
                                 </h4>
-                                <div class="text-sm text-green-800 space-y-1">
-                                    <p>• Pay the entire amount at once</p>
-                                    <p>• May include discounts or benefits</p>
-                                    <p>• Complete payment upon enrollment</p>
-                                </div>
+                                <p class="mt-2 text-2xl font-bold text-green-700">{{ $peso($feePlan->total()) }}</p>
+                                <p class="mt-1 text-sm text-green-800">Pay {{ $peso($feePlan->total()) }} at once.</p>
+                                <p class="text-sm text-green-800">Includes {{ $feePlan->fees->pluck('name')->join(' + ') }}.</p>
                             </div>
 
-                            <!-- Installment Info -->
-                            <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                                <h4 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                                    <i class="fi fi-rr-calendar"></i>
-                                    Installment
-                                </h4>
-                                <div class="text-sm text-blue-800 space-y-1">
-                                    <p>• Pay in multiple installments</p>
-                                    <p>• Spread payments throughout the year</p>
-                                    <p>• Flexible payment schedule</p>
+                            @if ($feePlan->offersInstallment())
+                                <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                    <h4 class="font-semibold text-blue-900 flex items-center gap-2">
+                                        <i class="fi fi-rr-calendar"></i> {{ $installment->label() }}
+                                    </h4>
+                                    @if ($feePlan->downPayment() > 0)
+                                        <p class="mt-2 text-2xl font-bold text-blue-700">
+                                            {{ $peso($feePlan->downPayment()) }}
+                                            <span class="text-sm font-medium">down payment</span>
+                                        </p>
+                                        <p class="mt-1 text-sm text-blue-800">Includes {{ $feePlan->oneTimeFees()->pluck('name')->join(' + ') }}.</p>
+                                    @endif
+                                    <p class="text-sm text-blue-800">
+                                        {{ $feePlan->downPayment() > 0 ? 'Then' : 'Pay' }}
+                                        <strong>{{ $peso($feePlan->monthlyDue()) }} / month × {{ $feePlan->months() }} months</strong>
+                                        ({{ $peso($feePlan->monthlyTotal()) }}).
+                                    </p>
+                                    <p class="mt-1 text-sm font-semibold text-blue-900">Total: {{ $peso($feePlan->total()) }}</p>
                                 </div>
+                            @endif
+                        </div>
+
+                        @if ($feePlan->offersInstallment())
+                            <!-- Monthly dues -->
+                            <h3 class="mt-8 mb-3 text-lg font-semibold text-gray-800">Installment Schedule</h3>
+                            <div class="overflow-x-auto">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr class="bg-base-200">
+                                            <th>Payment</th>
+                                            <th class="text-right">Amount</th>
+                                            <th class="text-right">Balance</th>
+                                            <th class="text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($feePlan->dues($totalPaid) as $due)
+                                            <tr>
+                                                <td class="font-medium">{{ $due['label'] }}</td>
+                                                <td class="text-right">{{ $peso($due['amount']) }}</td>
+                                                <td class="text-right">{{ $peso($due['balance']) }}</td>
+                                                <td class="text-center">
+                                                    <span class="badge badge-sm {{ ['paid' => 'badge-success', 'partial' => 'badge-warning', 'unpaid' => 'badge-ghost'][$due['status']] }}">
+                                                        {{ ucfirst($due['status']) }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+
+                        <!-- Where the student stands -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                            <div class="p-4 rounded-lg bg-success/10">
+                                <p class="text-xs text-gray-600">Total Paid</p>
+                                <p class="text-lg font-bold text-success">{{ $peso($totalPaid) }}</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-warning/10">
+                                <p class="text-xs text-gray-600">Waiting for Approval</p>
+                                <p class="text-lg font-bold text-warning">{{ $peso($totalPending) }}</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-error/10">
+                                <p class="text-xs text-gray-600">Remaining Balance</p>
+                                <p class="text-lg font-bold text-error">{{ $peso($feePlan->balance($totalPaid)) }}</p>
                             </div>
                         </div>
                     </div>
@@ -378,30 +233,16 @@
 
                 <!-- Payment Section -->
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-xl font-semibold text-gray-800">Payment Options</h2>
-                            @if ($strand && $strand->tuitionFees->count() > 0)
-                                <div class="text-right">
-                                    <p class="text-sm text-gray-600">Select Payment Type</p>
-                                    <div class="flex gap-2 mt-1">
-                                        @if ($fullPaymentFees->count() > 0)
-                                            <span class="badge badge-success">
-                                                Full: ₱{{ number_format($fullPaymentFees->sum('amount'), 2) }}
-                                            </span>
-                                        @endif
-                                        @if ($installmentFees->count() > 0)
-                                            <span class="badge badge-primary">
-                                                Inst: ₱{{ number_format($installmentFees->sum('amount'), 2) }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
+                    <div class="p-4 sm:p-6">
+                        <h2 class="mb-4 text-xl font-semibold text-gray-800">Payment Accounts</h2>
 
-
-
+                        @if ($balance <= 0)
+                            <div class="mb-4 alert alert-success">
+                                <span>{{ $feePlan->isSettledBy($totalPaid)
+                                    ? 'Your fees are fully paid.'
+                                    : 'Your payments cover the full total. Please wait for approval.' }}</span>
+                            </div>
+                        @endif
 
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             @foreach ($paymentAccounts as $account)
@@ -411,10 +252,12 @@
                                             <h3 class="font-medium text-gray-900">{{ $account->provider }}</h3>
                                             <p class="text-sm text-gray-600">{{ $account->account_name }}</p>
                                         </div>
-                                        <button onclick="showPaymentModal('{{ $account->id }}')"
-                                            class="btn btn-accent btn-sm">
-                                            <i class="fi fi-rr-plus"></i>
-                                        </button>
+                                        @if ($balance > 0)
+                                            <button type="button" onclick="showPaymentModal('{{ $account->id }}')"
+                                                class="btn btn-accent btn-sm" aria-label="Submit payment">
+                                                <i class="fi fi-rr-plus"></i>
+                                            </button>
+                                        @endif
                                     </div>
 
                                     <div class="space-y-2">
@@ -423,8 +266,7 @@
                                             <span class="font-medium">{{ $account->account_number }}</span>
                                         </p>
                                         @if ($account->qr_image_path)
-                                            <button
-                                                onclick="showQRModal('{{ $account->qr_image_url }}')"
+                                            <button type="button" onclick="showQRModal('{{ $account->qr_image_url }}')"
                                                 class="btn btn-ghost btn-sm gap-2">
                                                 <i class="fi fi-rr-qrcode"></i>
                                                 View QR Code
@@ -438,6 +280,7 @@
                 </div>
 
                 <!-- Payment Modal -->
+                @if ($balance > 0)
                 <dialog id="payment_modal" class="modal">
                     <div class="modal-box max-w-lg">
                         <h3 class="font-bold text-lg mb-4">Submit Payment</h3>
@@ -453,40 +296,36 @@
                                     <span class="label-text font-semibold">Select Payment Type</span>
                                 </label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    @if ($fullPaymentFees->count() > 0)
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="payment_type" value="full_payment"
-                                                class="peer sr-only" required
-                                                data-amount="{{ $fullPaymentFees->sum('amount') }}">
-                                            <div
-                                                class="p-4 border-2 border-gray-200 rounded-lg peer-checked:border-success peer-checked:bg-green-50 transition-all">
-                                                <div class="flex items-center gap-2 mb-2">
-                                                    <i class="fi fi-rr-money-bill-wave text-success"></i>
-                                                    <span class="font-semibold text-sm">Full Payment</span>
-                                                </div>
-                                                <p class="text-xl font-bold text-success">
-                                                    ₱{{ number_format($fullPaymentFees->sum('amount'), 2) }}
-                                                </p>
-                                                <p class="text-xs text-gray-600 mt-1">Pay all at once</p>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payment_type" value="{{ $full->value }}"
+                                            class="peer sr-only" required
+                                            data-amount="{{ $feePlan->amountDue($full, $covered) }}">
+                                        <div class="p-4 h-full border-2 border-gray-200 rounded-lg peer-checked:border-success peer-checked:bg-green-50 transition-all">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <i class="fi fi-rr-money-bill-wave text-success"></i>
+                                                <span class="font-semibold text-sm">{{ $full->label() }}</span>
                                             </div>
-                                        </label>
-                                    @endif
+                                            <p class="text-xl font-bold text-success">{{ $peso($balance) }}</p>
+                                            <p class="text-xs text-gray-600 mt-1">
+                                                {{ $covered > 0 ? 'Pay the remaining balance at once' : 'Pay ' . $peso($balance) . ' at once' }}
+                                            </p>
+                                        </div>
+                                    </label>
 
-                                    @if ($installmentFees->count() > 0)
+                                    @if ($feePlan->offersInstallment())
                                         <label class="cursor-pointer">
-                                            <input type="radio" name="payment_type" value="installment"
+                                            <input type="radio" name="payment_type" value="{{ $installment->value }}"
                                                 class="peer sr-only" required
-                                                data-amount="{{ $installmentFees->sum('amount') }}">
-                                            <div
-                                                class="p-4 border-2 border-gray-200 rounded-lg peer-checked:border-primary peer-checked:bg-blue-50 transition-all">
+                                                data-amount="{{ $feePlan->amountDue($installment, $covered) }}">
+                                            <div class="p-4 h-full border-2 border-gray-200 rounded-lg peer-checked:border-blue-600 peer-checked:bg-blue-50 transition-all">
                                                 <div class="flex items-center gap-2 mb-2">
-                                                    <i class="fi fi-rr-calendar text-primary"></i>
-                                                    <span class="font-semibold text-sm">Installment</span>
+                                                    <i class="fi fi-rr-calendar text-blue-700"></i>
+                                                    <span class="font-semibold text-sm">{{ $installment->label() }}</span>
                                                 </div>
-                                                <p class="text-xl font-bold text-primary">
-                                                    ₱{{ number_format($installmentFees->sum('amount'), 2) }}
+                                                <p class="text-xl font-bold text-blue-700">{{ $peso($nextDue['balance']) }}</p>
+                                                <p class="text-xs text-gray-600 mt-1">
+                                                    {{ $nextDue['label'] }}{{ $nextDue['label'] === 'Down payment' ? ', then ' . $peso($feePlan->monthlyDue()) . ' / month × ' . $feePlan->months() . ' months' : '' }}
                                                 </p>
-                                                <p class="text-xs text-gray-600 mt-1">Pay in parts</p>
                                             </div>
                                         </label>
                                     @endif
@@ -549,7 +388,7 @@
                         <button>close</button>
                     </form>
                 </dialog>
-
+                @endif
             @endif
 
 

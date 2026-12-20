@@ -92,8 +92,14 @@ class EnrollmentController extends Controller
             $query->where('grade_level', $request->grade_level);
         }
 
-        $sort = $request->get('sort', 'asc');
-        $query->orderBy('last_name', $sort)->orderBy('first_name', $sort);
+        // New enrollees come first unless the registrar sorts by name.
+        $sort = in_array($request->sort, ['asc', 'desc'], true) ? $request->sort : 'newest';
+
+        if ($sort === 'newest') {
+            $query->latest()->latest('id');
+        } else {
+            $query->orderBy('last_name', $sort)->orderBy('first_name', $sort);
+        }
 
         $enrollees = $query->paginate(10)->withQueryString();
 
@@ -102,7 +108,7 @@ class EnrollmentController extends Controller
             ->orderBy('grade_level')
             ->pluck('grade_level');
 
-        return view('users.registrar.enrollment.show', compact('enrollment', 'enrollees', 'gradeLevels'));
+        return view('users.registrar.enrollment.show', compact('enrollment', 'enrollees', 'gradeLevels', 'sort'));
     }
 
     /**
@@ -409,11 +415,14 @@ class EnrollmentController extends Controller
             return;
         }
 
+        // A verified LRN stays as it is; the enrollment form no longer asks for one.
+        $currentLrn = StudentProfile::where('user_id', $enrollee->user_id)->value('lrn');
+
         // Create or update student profile
         $studentProfile = StudentProfile::updateOrCreate(
             ['user_id' => $enrollee->user_id],
             [
-                'lrn' => $enrollee->lrn,
+                'lrn' => $currentLrn ?? $enrollee->lrn,
                 'last_name' => $enrollee->last_name,
                 'first_name' => $enrollee->first_name,
                 'middle_name' => $enrollee->middle_name,

@@ -1,5 +1,5 @@
 <x-dashboard.admin.base>
-    <x-dashboard.page-title :title="_('Grade Level')" :back_url="route('admin.strands.index')" />
+    <x-dashboard.page-title :title="__('Grade Level')" :back_url="route('admin.strands.index')" />
     <div class="panel flex flex-col gap-4">
 
         <h1 class="text-lg sm:text-xl font-bold text-accent capitalize">
@@ -51,7 +51,7 @@
                                     </td>
                                     <td>{{ $fee->bracket->name ?? 'N/A' }}</td>
                                     <td class="font-semibold text-accent">
-                                        ₱{{ number_format($fee->amount, 2) }}
+                                        {{ $fee->amount_label }}
                                     </td>
                                     <td>
                                         <div class="flex flex-wrap gap-1">
@@ -110,7 +110,7 @@
                                     @endif
                                 </div>
                                 <span class="font-bold text-accent text-lg ml-2">
-                                    ₱{{ number_format($fee->amount, 2) }}
+                                    {{ $fee->amount_label }}
                                 </span>
                             </div>
                         </div>
@@ -160,7 +160,7 @@
                         </div>
 
                         <!-- Responsive avatar: smaller on narrow screens -->
-                        <img src="{{ \App\Support\PublicFile::url($classroom->teacher->profile->image) }}" alt="teacher"
+                        <img src="{{ $classroom->teacher->avatar_url }}" alt="teacher"
                             class="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded-full flex-shrink-0">
                     </a>
 
@@ -197,7 +197,7 @@
                         <div class="flex flex-wrap gap-2">
                             @foreach ($strand->tuitionFees as $fee)
                                 <div class="badge badge-accent gap-2">
-                                    {{ $fee->name }} - ₱{{ number_format($fee->amount, 2) }}
+                                    {{ $fee->name }} - {{ $fee->amount_label }}
                                 </div>
                             @endforeach
                         </div>
@@ -231,7 +231,7 @@
                                                 <div class="font-medium text-sm">{{ $fee->name }}</div>
                                                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                                                     <span
-                                                        class="text-accent font-semibold">₱{{ number_format($fee->amount, 2) }}</span>
+                                                        class="text-accent font-semibold">{{ $fee->amount_label }}</span>
                                                     <span
                                                         class="badge badge-xs badge-outline">{{ $fee->type }}</span>
                                                     @if ($fee->is_monthly)

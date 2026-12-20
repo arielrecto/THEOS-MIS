@@ -177,6 +177,7 @@ Route::middleware(['auth'])->group(function () {
                 ->as('general-announcements.')
                 ->group(function () {
                     Route::put('/{id}/toggle', [GeneralAnnouncementController::class, 'toggle'])->name('toggle');
+                    Route::delete('/classroom/{announcement}', [GeneralAnnouncementController::class, 'destroyClassroom'])->name('classroom.destroy');
                 });
             Route::resource('general-announcements', GeneralAnnouncementController::class);
 
@@ -401,6 +402,8 @@ Route::middleware(['auth'])->group(function () {
                     Route::get('{student}/form-137', [RegistrarStudentController::class, 'printForm137'])->name('form-137');
                     Route::get('{id}/data-report', [RegistrarStudentController::class, 'studentDataReport'])->name('data-report');
                     Route::patch('{student}/toggle-grades-release', [RegistrarStudentController::class, 'toggleGradesRelease'])->name('toggle-grades-release');
+                    Route::patch('{student}/verify-lrn', [RegistrarStudentController::class, 'verifyLrn'])->name('verify-lrn');
+                    Route::patch('{student}/requirements/{attachment}/verify', [RegistrarStudentController::class, 'verifyRequirement'])->name('requirements.verify');
                 });
 
             Route::prefix('grades')

@@ -2,7 +2,7 @@
     <div class="main h-screen">
         <div class="min-h-96 flex justify-center">
             <div class="w-3/6 flex flex-col gap-2 panel mt-10" x-data="QrScanner">
-                <x-dashboard.page-title :title="_('Attendance Scanner')" :back_url="route('teacher.classrooms.show', ['classroom' => $classroomId])"/>
+                <x-dashboard.page-title :title="__('Attendance Scanner')" :back_url="route('teacher.classrooms.show', ['classroom' => $classroomId])"/>
 
                     <div x-ref="reader" id="reader" class="min-h-32">
 

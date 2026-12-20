@@ -1,6 +1,6 @@
 <x-dashboard.teacher.base>
     <div class="w-full">
-        <x-dashboard.page-title :title="_('Create New Task')" :back_url="route('teacher.tasks.index', ['classroom_id' => $classroom_id])" />
+        <x-dashboard.page-title :title="__('Create New Task')" :back_url="route('teacher.tasks.index', ['classroom_id' => $classroom_id])" />
         <x-notification-message />
 
         <div class="p-6 bg-white rounded-lg shadow-lg">

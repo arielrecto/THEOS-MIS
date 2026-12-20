@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :back_url="route('admin.subjects.index')" :title="_('Subject Create')" />
+    <x-dashboard.page-title :back_url="route('admin.subjects.index')" :title="__('Subject Create')" />
     <div class="panel flex flex-col gap-2">
         <form action="{{route('admin.subjects.store')}}" method="post" class="w-full flex flex-col gap-2 capitalize">
             @csrf

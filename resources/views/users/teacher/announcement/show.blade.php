@@ -1,6 +1,6 @@
 <x-dashboard.teacher.base>
     <div class="w-full">
-        <x-dashboard.page-title :title="_('Announcement Details')" :back_url="route('teacher.announcements.index', ['type' => request()->type ?? 'general'])" />
+        <x-dashboard.page-title :title="__('Announcement Details')" :back_url="route('teacher.announcements.index', ['type' => request()->type ?? 'general'])" />
         <x-notification-message />
 
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
@@ -15,7 +15,7 @@
                                         <img src="{{ $announcement->postedBy->profile->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($announcement->postedBy->name) }}"
                                             alt="Profile" class="object-cover w-full h-full">
                                     @else
-                                        <img src="{{ $announcement->classroom->teacher->profile->image ?? 'https://ui-avatars.com/api/?name=' . urlencode($announcement->classroom->teacher->name) }}"
+                                        <img src="{{ $announcement->author->avatar_url }}"
                                             alt="Profile" class="object-cover w-full h-full">
                                     @endif
                                 </div>
@@ -27,7 +27,7 @@
                                         {{ $announcement->postedBy->name }}
                                         <span class="ml-2 text-xs inline-block px-2 py-0.5 rounded bg-gray-100 text-gray-600">General</span>
                                     @else
-                                        {{ $announcement->classroom->teacher->name }}
+                                        {{ $announcement->author->name }}
                                         <span class="ml-2 text-xs inline-block px-2 py-0.5 rounded bg-gray-100 text-gray-600">{{ $announcement->classroom->subject->name }}</span>
                                     @endif
                                 </h3>
@@ -44,7 +44,7 @@
                                 <span class="hidden sm:inline">Back</span>
                             </a> --}}
 
-                            @if ($announcement->file_dir || ($announcement instanceof \App\Models\GeneralAnnouncement && $announcement->attachments->count()))
+                            @if ($announcement->file_dir || $announcement->attachments->count())
                                 <button id="open-attachments" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm bg-accent text-white hover:opacity-95">
                                     <i class="fi fi-rr-paperclip"></i>
                                     <span class="hidden sm:inline">Attachments</span>
@@ -63,7 +63,7 @@
                 </div>
 
                 <!-- Attachments Section (cards collapse on small screens) -->
-                @if ($announcement instanceof \App\Models\GeneralAnnouncement)
+
                     @if ($announcement->attachments->count() > 0)
                         <div class="mt-4">
                             <h4 class="mb-3 text-sm font-semibold text-gray-800">Attachments</h4>
@@ -75,7 +75,7 @@
                                                 <i class="fi fi-rr-document text-xl"></i>
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-sm font-medium truncate">{{ $attachment->name }}</p>
+                                                <p class="text-sm font-medium truncate">{{ $attachment->file_name }}</p>
                                                 <p class="text-xs text-gray-500 truncate">{{ \Illuminate\Support\Str::limit($attachment->mime ?? '', 30) }}</p>
                                             </div>
                                         </div>
@@ -88,7 +88,6 @@
                             </div>
                         </div>
                     @endif
-                @else
                     @if ($announcement->file_dir)
                         <div class="mt-4">
                             <h4 class="mb-3 text-sm font-semibold text-gray-800">Attachment</h4>
@@ -109,7 +108,6 @@
                             </div>
                         </div>
                     @endif
-                @endif
             </div>
         </div>
 

@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :back_url="route('admin.subjects.index')" :title="_('Edit Subject')" />
+    <x-dashboard.page-title :back_url="route('admin.subjects.index')" :title="__('Edit Subject')" />
     <div class="flex flex-col gap-2 panel">
         <form action="{{route('admin.subjects.update', $subject)}}" method="post" class="flex flex-col gap-2 w-full capitalize">
             @csrf

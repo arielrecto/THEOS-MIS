@@ -17,7 +17,8 @@ class AnnouncementController extends Controller
             ->paginate(10);
 
         if ($request->type === 'classroom') {
-            $announcements = Announcement::with(['classroom.subject', 'classroom.teacher'])
+            $announcements = $this->ownClassroomAnnouncements()
+                ->with(['classroom.subject', 'classroom.teacher'])
                 ->latest()
                 ->paginate(10);
         }
@@ -33,11 +34,18 @@ class AnnouncementController extends Controller
             $announcement = GeneralAnnouncement::with(['postedBy', 'attachments', 'comments.user'])
                 ->findOrFail($id);
         } else {
-            $announcement = Announcement::with(['classroom.subject', 'classroom.teacher', 'comments.user'])
+            $announcement = $this->ownClassroomAnnouncements()
+                ->with(['classroom.subject', 'classroom.teacher', 'postedBy', 'attachments', 'comments.user'])
                 ->findOrFail($id);
         }
 
         return view('users.student.announcement.show', compact('announcement'));
+    }
+
+    /** Announcements of the classrooms the student belongs to. */
+    private function ownClassroomAnnouncements()
+    {
+        return Announcement::whereHas('classroom.classroomStudents', fn($query) => $query->where('student_id', auth()->id()));
     }
 
     public function storeComment(Request $request, string $id)
@@ -47,9 +55,9 @@ class AnnouncementController extends Controller
         ]);
 
         $type = $request->query('type', 'general');
-        $model = $type === 'general' ? GeneralAnnouncement::class : Announcement::class;
-
-        $announcement = $model::findOrFail($id);
+        $announcement = $type === 'general'
+            ? GeneralAnnouncement::findOrFail($id)
+            : $this->ownClassroomAnnouncements()->findOrFail($id);
 
         $announcement->comments()->create([
             'content' => $request->content,

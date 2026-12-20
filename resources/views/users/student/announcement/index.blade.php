@@ -1,6 +1,6 @@
 <x-dashboard.student.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Announcements')" />
+    <x-dashboard.page-title :title="__('Announcements')" />
 
     <div class="overflow-x-auto content-card">
         <div class="flex space-x-2 mb-6">

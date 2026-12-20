@@ -16,7 +16,19 @@ class Attachment extends Model
         'attachable_id',
         'attachable_type',
         'file_size',
+        'document_type',
+        'verified_at',
+        'verified_by',
     ];
+
+    protected $casts = [
+        'verified_at' => 'datetime',
+    ];
+
+    public function verifiedBy()
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
 
     public function attachable()
     {

@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :back_url="route('admin.users.teacher.index')" :title="_('Teacher Create')" />
+    <x-dashboard.page-title :back_url="route('admin.users.teacher.index')" :title="__('Teacher Create')" />
     <div class="panel flex flex-col gap-2">
         <form action="{{route('admin.users.teacher.update', ['teacher' => $teacher->id])}}" method="post" class="w-full flex flex-col gap-2 capitalize">
             @csrf

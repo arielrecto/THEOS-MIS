@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Registrar;
 
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicRecord;
 use App\Models\AcademicYear;
+use App\Models\Attachment;
 use App\Models\AttendanceStudent;
 use App\Models\CertificateTemplate;
 use App\Models\LearnerObservedValue;
@@ -13,6 +15,7 @@ use App\Models\Strand;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -302,32 +305,24 @@ class StudentController extends Controller
             ->paginate(10);
 
         // Calculate payment statistics
-        $paymentStats = [
-            'total_paid' => Payment::where('user_id', $id)
-                ->where('status', 'approved')
-                ->sum('amount'),
-            'total_pending' => Payment::where('user_id', $id)
-                ->where('status', 'pending')
-                ->sum('amount'),
-            'total_count' => Payment::where('user_id', $id)->count(),
-            'payment_rate' => 0
-        ];
-
-        // Calculate payment rate
-        $totalExpected = Payment::where('user_id', $id)->sum('amount');
-        if ($totalExpected > 0) {
-            $paymentStats['payment_rate'] = ($paymentStats['total_paid'] / $totalExpected) * 100;
-        }
+        $paymentStats = $this->paymentStats($student);
 
         // Prepare chart data (last 6 months)
         $chartData = $this->preparePaymentChartData($id);
+
+        $requirements = $student->submittedRequirements();
+
+        // Older files saved without a document type still need to be viewable.
+        $otherFiles = $student->requirementFiles()->whereNull('document_type')->get();
 
         return view('users.registrar.student.show', compact(
             'student',
             'academicYears',
             'payments',
             'paymentStats',
-            'chartData'
+            'chartData',
+            'requirements',
+            'otherFiles'
         ));
     }
 
@@ -356,22 +351,7 @@ class StudentController extends Controller
             ->get();
 
         // Calculate payment statistics
-        $paymentStats = [
-            'total_paid' => Payment::where('user_id', $id)
-                ->where('status', 'approved')
-                ->sum('amount'),
-            'total_pending' => Payment::where('user_id', $id)
-                ->where('status', 'pending')
-                ->sum('amount'),
-            'total_count' => Payment::where('user_id', $id)->count(),
-            'payment_rate' => 0
-        ];
-
-        // Calculate payment rate
-        $totalExpected = Payment::where('user_id', $id)->sum('amount');
-        if ($totalExpected > 0) {
-            $paymentStats['payment_rate'] = ($paymentStats['total_paid'] / $totalExpected) * 100;
-        }
+        $paymentStats = $this->paymentStats($student);
 
         $schoolAddress = CertificateTemplate::where('is_active', true)->value('school_address')
             ?? 'Fairgrounds, Imus City, Cavite';
@@ -523,6 +503,72 @@ class StudentController extends Controller
         return view('users.registrar.student.form-137', compact('student', 'template'));
 
 
+    }
+
+    /**
+     * What the student paid against the year's fees. The rate is the share of the fees paid, so it
+     * only reaches 100% once the whole total is settled.
+     */
+    private function paymentStats(User $student): array
+    {
+        $summary = Payment::summaryFor($student->id);
+        $feePlan = $student->feePlan();
+        $totalPaid = $summary[PaymentStatus::APPROVED->value]['total'];
+
+        return [
+            'total_paid' => $totalPaid,
+            'total_pending' => $summary[PaymentStatus::PENDING->value]['total'],
+            'total_count' => array_sum(array_column($summary, 'count')),
+            'total_fees' => $feePlan->total(),
+            'balance' => $feePlan->balance($totalPaid),
+            'payment_rate' => $feePlan->paidPercent($totalPaid),
+        ];
+    }
+
+    /**
+     * Save the LRN after the registrar matched it in DepEd LIS, and mark it verified.
+     */
+    public function verifyLrn(Request $request, User $student)
+    {
+        $profile = $student->studentProfile;
+
+        abort_if(!$profile, 404);
+
+        $validated = $request->validate([
+            'lrn' => [
+                'required',
+                'digits:12',
+                Rule::unique('student_profiles', 'lrn')->where(fn($query) => $query->where('user_id', '!=', $student->id)),
+            ],
+        ], [
+            'lrn.required' => 'Enter the LRN shown in DepEd LIS.',
+            'lrn.digits' => 'The LRN must be exactly 12 digits.',
+            'lrn.unique' => 'Another student already has this LRN.',
+        ]);
+
+        $profile->update([
+            'lrn' => $validated['lrn'],
+            'lrn_verified_at' => now(),
+            'lrn_verified_by' => $request->user()->id,
+        ]);
+
+        return back()->with('success', 'LRN verified from DepEd LIS.');
+    }
+
+    /**
+     * Mark a submitted document as verified after the registrar viewed it.
+     */
+    public function verifyRequirement(Request $request, User $student, Attachment $attachment)
+    {
+        // Only files this student submitted for enrollment.
+        $file = $student->requirementFiles()->findOrFail($attachment->id);
+
+        $file->update([
+            'verified_at' => now(),
+            'verified_by' => $request->user()->id,
+        ]);
+
+        return back()->with('success', "{$file->file_name} is verified.");
     }
 
     public function toggleGradesRelease(User $student)

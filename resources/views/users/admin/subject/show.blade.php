@@ -1,5 +1,5 @@
 <x-dashboard.admin.base>
-    <x-dashboard.page-title :title="_('Subject')" :back_url="route('admin.subjects.index')" />
+    <x-dashboard.page-title :title="__('Subject')" :back_url="route('admin.subjects.index')" />
     <div class="container max-w-full sm:max-w-7xl p-2 sm:p-6 mx-auto">
         <div class="panel flex flex-col gap-3 sm:gap-4">
             <h1 class="text-lg sm:text-xl md:text-2xl font-bold text-accent capitalize break-words">

@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :back_url="route('admin.academic-year.index')" :title="_('Academic Year Create')" />
+    <x-dashboard.page-title :back_url="route('admin.academic-year.index')" :title="__('Academic Year Create')" />
     <div class="flex flex-col gap-2 panel">
         <form action="{{route('admin.academic-year.store')}}" method="post" class="flex flex-col gap-2 w-full capitalize">
             @csrf

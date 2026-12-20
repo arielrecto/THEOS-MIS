@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Student;
 
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use App\Http\Controllers\Controller;
+use App\Models\EnrollmentForm;
 use App\Models\Payment;
 use App\Models\PaymentAccount;
+use App\Support\FeePlan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -71,11 +74,24 @@ class PaymentController extends Controller
     {
         $validated = $request->validate([
             'payment_account_id' => 'required|exists:payment_accounts,id',
-            'amount' => 'required|numeric|min:0',
+            'enrollment_form_id' => ['required', Rule::exists('enrollment_forms', 'id')->where('user_id', auth()->id())],
+            'payment_type' => ['required', Rule::enum(PaymentType::class)],
+            'amount' => 'required|numeric|gt:0',
             'payment_method' => 'required|string',
             'attachment' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
             'note' => 'nullable|string|max:255'
         ]);
+
+        // Payments waiting for approval count too, so the same due is not paid twice.
+        $summary = Payment::summaryFor(auth()->id());
+        $balance = FeePlan::forGradeLevel(EnrollmentForm::find($validated['enrollment_form_id'])->grade_level)
+            ->balance($summary[PaymentStatus::APPROVED->value]['total'] + $summary[PaymentStatus::PENDING->value]['total']);
+
+        if ($validated['amount'] > $balance) {
+            return back()->withInput()->with('error', $balance > 0
+                ? 'The amount is more than your remaining balance of ₱' . number_format($balance, 2) . '.'
+                : 'Your fees are already covered. There is nothing left to pay.');
+        }
 
         $path = $request->file('attachment')->store('payment-proofs', 'public');
 
@@ -85,7 +101,9 @@ class PaymentController extends Controller
             'amount' => $validated['amount'],
             'payment_method' => $validated['payment_method'],
             'attachment' => $path,
-            'note' => $validated['note'],
+            'note' => $validated['note'] ?? null,
+            'payment_type' => $validated['payment_type'],
+            'enrollment_form_id' => $validated['enrollment_form_id'],
             'status' => PaymentStatus::PENDING->value
         ]);
 

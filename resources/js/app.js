@@ -121,6 +121,7 @@ Alpine.data("calendarInit", () => ({
 
         this.calendar = new FullCalendar.Calendar(calendarElement, {
             initialView: "dayGridMonth",
+            initialDate: this.$el.dataset.initialDate || undefined,
             buttonText: { today: 'Today', month: 'Month', week: 'Week' },
             headerToolbar: {
                 left: 'prev,next today',

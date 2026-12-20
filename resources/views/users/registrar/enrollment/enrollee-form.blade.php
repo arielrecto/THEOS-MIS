@@ -363,7 +363,8 @@
                             @php
                                 $attachment = $enrollee
                                     ->attachments()
-                                    ->where('file_dir', 'like', "%/{$type}/%")
+                                    ->where('document_type', $type)
+                                    ->latest('id')
                                     ->first();
                             @endphp
                             <div
@@ -400,7 +401,7 @@
 
                     <!-- Additional Documents Section -->
                     @php
-                        $additionalDocs = $enrollee->attachments()->where('file_dir', 'like', '%/additional/%')->get();
+                        $additionalDocs = $enrollee->attachments()->where('document_type', 'additional')->get();
                     @endphp
 
                     @if ($additionalDocs->count() > 0)

@@ -126,7 +126,12 @@
                                                     {{ $fee->is_monthly ? 'Monthly' : ($fee->is_onetime_fee ? 'One-time' : $fee->type) }}
                                                 </span>
                                             </td>
-                                            <td class="border border-base-300 text-right font-medium">₱{{ number_format($fee->amount, 2) }}</td>
+                                            <td class="border border-base-300 text-right font-medium">
+                                                {{ $fee->amount_label }}
+                                                @if ($fee->is_monthly)
+                                                    <span class="block text-xs font-normal text-gray-500">₱{{ number_format($fee->amount, 2) }} total</span>
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>

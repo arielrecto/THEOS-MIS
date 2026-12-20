@@ -1,5 +1,5 @@
 <x-dashboard.registrar.base>
-    <x-dashboard.page-title :title="_('Reports')" />
+    <x-dashboard.page-title :title="__('Reports')" />
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 

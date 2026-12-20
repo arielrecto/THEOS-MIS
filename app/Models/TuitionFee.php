@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\FeePlan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +29,17 @@ class TuitionFee extends Model
         'amount' => 'decimal:2',
     ];
 
+
+    /** "₱5,727.50", or "₱1,100.00 / month × 10 months" for a monthly fee. */
+    public function getAmountLabelAttribute(): string
+    {
+        if (!$this->is_monthly) {
+            return '₱' . number_format($this->amount, 2);
+        }
+
+        return '₱' . number_format((new FeePlan(collect([$this])))->monthlyDue(), 2)
+            . ' / month × ' . FeePlan::months() . ' months';
+    }
 
     public function bracket()
     {

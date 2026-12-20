@@ -1,7 +1,7 @@
 {{-- filepath: e:\Projects\Theos MIS\resources\views\users\registrar\enrollment\create.blade.php --}}
 <x-dashboard.registrar.base>
     <x-notification-message />
-    <x-dashboard.page-title :back_url="route('registrar.enrollments.index')" :title="_('Enrollment Create')" />
+    <x-dashboard.page-title :back_url="route('registrar.enrollments.index')" :title="__('Enrollment Create')" />
 
     <div class="w-full max-w-2xl mx-auto px-4 sm:px-6">
         <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6">

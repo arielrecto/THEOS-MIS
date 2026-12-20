@@ -1,6 +1,6 @@
 <x-dashboard.admin.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Inbox')" back_url="{{ route('admin.inbox.index') }}" />
+    <x-dashboard.page-title :title="__('Inbox')" back_url="{{ route('admin.inbox.index') }}" />
 
     <div class="max-w-3xl mx-auto w-full p-3 sm:p-6">
         <div class="bg-white rounded-lg shadow-sm overflow-hidden">

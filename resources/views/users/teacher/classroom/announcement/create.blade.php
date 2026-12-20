@@ -1,6 +1,6 @@
 <x-dashboard.teacher.base>
     <x-notification-message />
-    <x-dashboard.page-title :title="_('Create Announcement')" :back_url="request()->type === 'classroom' ? route('teacher.classrooms.show', ['classroom' => $classroom_id]) : route('teacher.announcements.index')" />
+    <x-dashboard.page-title :title="__('Create Announcement')" :back_url="request()->type === 'classroom' ? route('teacher.classrooms.show', ['classroom' => $classroom_id]) : route('teacher.announcements.index')" />
 
     <div class="w-full">
         <div class="bg-white rounded-lg shadow-lg p-6">

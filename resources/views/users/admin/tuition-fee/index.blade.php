@@ -97,7 +97,12 @@
                                                     <span
                                                         class="badge badge-sm badge-outline">{{ $fee->type }}</span>
                                                 </td>
-                                                <td class="font-semibold">₱{{ number_format($fee->amount, 2) }}</td>
+                                                <td class="font-semibold">
+                                                    {{ $fee->amount_label }}
+                                                    @if ($fee->is_monthly)
+                                                        <p class="text-xs font-normal text-gray-500">₱{{ number_format($fee->amount, 2) }} for the whole year</p>
+                                                    @endif
+                                                </td>
                                                 <td>
                                                     @if ($fee->is_monthly)
                                                         <span class="badge badge-info badge-sm">Monthly</span>
@@ -259,8 +264,7 @@
                                                                         class="checkbox checkbox-sm checkbox-accent">
                                                                     <div>
                                                                         <span class="label-text">Monthly Fee</span>
-                                                                        <p class="text-xs text-gray-500">Recurring
-                                                                            monthly payment</p>
+                                                                        <p class="text-xs text-gray-500">Enter the whole-year total as the amount. It is split into {{ \App\Support\FeePlan::months() }} equal monthly dues.</p>
                                                                     </div>
                                                                 </label>
                                                             </div>
@@ -384,7 +388,7 @@
                                                 class="checkbox checkbox-sm checkbox-accent">
                                             <div>
                                                 <span class="label-text">Monthly Fee</span>
-                                                <p class="text-xs text-gray-500">Recurring monthly payment</p>
+                                                <p class="text-xs text-gray-500">Enter the whole-year total as the amount. It is split into {{ \App\Support\FeePlan::months() }} equal monthly dues.</p>
                                             </div>
                                         </label>
                                     </div>

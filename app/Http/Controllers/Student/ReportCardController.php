@@ -8,7 +8,7 @@ use App\Models\AttendanceStudent;
 use App\Models\LearnerObservedValue;
 use App\Models\Payment;
 use App\Models\PaymentAccount;
-use App\Models\Strand;
+use App\Support\FeePlan;
 use Illuminate\Http\Request;
 
 class ReportCardController extends Controller
@@ -53,13 +53,9 @@ class ReportCardController extends Controller
               ->firstOrFail();
 
             // --- Payment check ---
-            $strand = Strand::where('name', $selectedRecord->grade_level)->first();
-            $tuitionFees = $strand
-                ? $strand->tuitionFees()->where('is_active', true)->get()
-                : collect();
-
-
-            $totalDue = (float) $tuitionFees->sum('amount');
+            $feePlan = FeePlan::forGradeLevel($selectedRecord->grade_level);
+            $tuitionFees = $feePlan->fees;
+            $totalDue = $feePlan->total();
 
             $totalPaid = (float) Payment::where('user_id', $student->id)
                 ->where('status', 'approved')
@@ -69,8 +65,8 @@ class ReportCardController extends Controller
                 ->where('status', 'pending')
                 ->sum('amount');
 
-            $balance = max(0, $totalDue - $totalPaid);
-            $isPaid = $totalDue <= 0 || $totalPaid >= $totalDue;
+            $balance = $feePlan->balance($totalPaid);
+            $isPaid = $feePlan->isSettledBy($totalPaid);
             $gradesReleased = $student->studentProfile?->grades_released ?? false;
             $isFullyPaid = $isPaid && $gradesReleased;
 
@@ -166,16 +162,11 @@ class ReportCardController extends Controller
         ]);
 
         // Block print if not fully paid
-        $strand = Strand::where('name', $academicRecord->grade_level)->first();
-        $tuitionFees = $strand
-            ? $strand->tuitionFees()->where('is_active', true)->get()
-            : collect();
-        $totalDue = (float) $tuitionFees->sum('amount');
         $totalPaid = (float) Payment::where('user_id', $student->id)
             ->where('status', 'approved')
             ->sum('amount');
 
-        abort_if($totalDue > 0 && $totalPaid < $totalDue, 403, 'Report card is only available for fully paid students.');
+        abort_if(!FeePlan::forGradeLevel($academicRecord->grade_level)->isSettledBy($totalPaid), 403, 'Report card is only available for fully paid students.');
         abort_if(!($student->studentProfile?->grades_released ?? false), 403, 'Your report card has not been released yet.');
 
         $months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];

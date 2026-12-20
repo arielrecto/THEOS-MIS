@@ -1,5 +1,5 @@
 <x-dashboard.teacher.base>
-    <x-dashboard.page-title :title="_('Edit Classroom')" :back_url="route('teacher.classrooms.index')" />
+    <x-dashboard.page-title :title="__('Edit Classroom')" :back_url="route('teacher.classrooms.index')" />
     <x-notification-message />
 
     <div class="w-full ">

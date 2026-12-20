@@ -9,7 +9,7 @@
                         <div class="flex items-start gap-4 w-full md:w-2/5">
                             <div class="avatar flex-shrink-0">
                                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-gray-100">
-                                    <img src="{{ $task->classroom->teacher->profile->image ?? '' }}"
+                                    <img src="{{ $task->classroom->teacher->avatar_url }}"
                                          alt="{{ $task->classroom->teacher->name ?? 'Teacher' }}"
                                          class="object-cover w-full h-full" />
                                 </div>

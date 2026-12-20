@@ -3,6 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\RequirementDocument;
+use App\Support\FeePlan;
+use App\Support\PublicFile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -144,6 +147,48 @@ class User extends Authenticatable
     public function getUnreadNotificationsCountAttribute()
     {
         return $this->notificationLogs()->where('is_read', false)->count();
+    }
+
+    /** Profile photo, or a generated picture with the user's initials. Never empty. */
+    public function getAvatarUrlAttribute(): string
+    {
+        return PublicFile::url($this->profile?->image)
+            ?? PublicFile::url($this->profilePicture?->file_dir)
+            ?? 'https://ui-avatars.com/api/?name=' . urlencode($this->name);
+    }
+
+    /** Fees of the student's current grade level. */
+    public function feePlan(): FeePlan
+    {
+        return FeePlan::forGradeLevel(
+            AcademicRecord::whereHas('studentProfile', fn($query) => $query->where('user_id', $this->id))
+                ->latest('id')
+                ->value('grade_level')
+                ?? $this->enrollmentForms()->latest('id')->value('grade_level')
+        );
+    }
+
+    /** Every file the student submitted for enrollment, newest first. */
+    public function requirementFiles()
+    {
+        return Attachment::where('attachable_type', EnrollmentForm::class)
+            ->whereIn('attachable_id', $this->enrollmentForms()->select('id'))
+            ->latest('id');
+    }
+
+    /**
+     * The latest file for each required document, null when nothing was submitted.
+     *
+     * @return \Illuminate\Support\Collection<int, array{document: RequirementDocument, file: ?Attachment}>
+     */
+    public function submittedRequirements(): \Illuminate\Support\Collection
+    {
+        $files = $this->requirementFiles()->get()->groupBy('document_type');
+
+        return collect(RequirementDocument::cases())->map(fn(RequirementDocument $document) => [
+            'document' => $document,
+            'file' => $files->get($document->value)?->first(),
+        ]);
     }
 
     public function profilePicture(){

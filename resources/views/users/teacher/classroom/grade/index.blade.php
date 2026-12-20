@@ -3,7 +3,7 @@
 @endphp
 
 <x-dashboard.teacher.base>
-    <x-dashboard.page-title :title="_('Grades')" />
+    <x-dashboard.page-title :title="__('Grades')" />
     <x-notification-message />
 
     <div class="p-6 bg-white rounded-lg shadow-lg">

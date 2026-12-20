@@ -11,15 +11,15 @@
                             <div class="avatar flex-shrink-0">
                                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-gray-100">
                                     <img
-                                        src="{{ $announcement->classroom->teacher->profile->image ?? '' }}"
-                                        alt="{{ $announcement->classroom->teacher->name ?? 'Teacher' }}"
+                                        src="{{ $announcement->author->avatar_url }}"
+                                        alt="{{ $announcement->author->name }}"
                                         class="object-cover w-full h-full">
                                 </div>
                             </div>
 
                             <div class="min-w-0">
                                 <h3 class="text-sm sm:text-base font-semibold leading-tight text-gray-900 truncate">
-                                    {{ $announcement->classroom->teacher->name }}
+                                    {{ $announcement->author->name }}
                                 </h3>
                                 <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
                                     {{ $announcement->created_at->diffForHumans() }}
